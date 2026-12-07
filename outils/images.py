@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import io
 import os
+import re
 import sys
 import time
 import urllib.parse
@@ -22,7 +23,7 @@ from pathlib import Path
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).parent))
-from monter import lire_script, trouver_media  # noqa: E402
+from monter import est_perso, lire_script, trouver_media  # noqa: E402
 
 STYLE = ("anime key visual, 2D cel shaded japanese animation style, cinematic composition, "
          "dramatic lighting, dark moody colors with warm golden highlights, emotional atmosphere, "
@@ -67,13 +68,15 @@ def main() -> None:
     cle = os.environ.get("POLLINATIONS_KEY")
     fichier = dossier / "prompts.json"  # descriptions en anglais (meilleur résultat)
     prompts = __import__("json").loads(fichier.read_text()) if fichier.exists() else {}
-    a_faire = [sc for sc in scenes
-               if (choix is None or sc.n in choix) and (a.refaire or trouver_media(dossier, sc) is None)]
+    a_faire = [sc for sc in scenes  # les scènes « PERSO: » / « > plan: » attendent tes propres plans
+               if (choix is None or sc.n in choix) and not est_perso(sc)
+               and (a.refaire or trouver_media(dossier, sc) is None)]
     print(f"{len(a_faire)} image(s) à générer" + ("" if cle else f" (≈ {len(a_faire) * ATTENTE_GRATUIT // 60} min en gratuit)"))
     (dossier / "images").mkdir(exist_ok=True)
     for k, sc in enumerate(a_faire):
         debut = time.time()
-        prompt = f"{STYLE}. Scene: {prompts.get(str(sc.n)) or sc.visuel or sc.texte}"
+        visuel = re.sub(r"^\s*GEN\s*:\s*", "", sc.visuel, flags=re.I)
+        prompt = f"{STYLE}. Scene: {prompts.get(str(sc.n)) or visuel or sc.texte}"
         try:
             img = generer(prompt, a.graine + sc.n, cle)
         except RuntimeError:

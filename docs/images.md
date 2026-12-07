@@ -41,6 +41,14 @@ python3 outils/images.py videos/NNN-sujet --scenes 4,12 --refaire   # refait des
 - En gratuit : 1 image toutes les 45 s (environ 50 min pour une vidéo), en 1024 px, le filigrane est recadré.
 - Une clé gratuite Pollinations (enter.pollinations.ai), stockée dans la variable `POLLINATIONS_KEY`, retire ces limites.
 
+## Tes propres plans (rushes)
+1. Mets tes vidéos et photos du téléphone **en vrac** dans `videos/NNN-sujet/rushes/` (noms d'origine, pas besoin de renommer).
+2. `python3 outils/rushes.py videos/NNN-sujet` crée `rushes/_index.md` (durée, orientation, résolution, colonne description) et `rushes/_planche_01.jpg…` (3 vignettes par vidéo) pour choisir les plans d'un coup d'œil. Les descriptions déjà écrites sont gardées si on relance.
+3. Dans le script : `> plan: IMG_1234.MOV` (+ `> debut: 3.5`).
+- Gérés : MOV/MP4 iPhone et Android, HEVC, HDR (couleurs remises en normal), rotation du téléphone, photos JPG/PNG/HEIC (HEIC converti en JPG avec `pillow-heif`).
+- Plan vertical dans la vidéo 16:9 → plan net au centre + fond flouté. Plan horizontal dans un Short → carré net au centre + fond flouté. Même orientation → plein cadre.
+- Le son des plans est coupé : on n'entend que ta voix, la musique et les bruitages.
+
 ## Option D : extraits de films libres (Sintel, etc.)
 Voir [CREDITS.md](../CREDITS.md). Un extrait `NN.mp4` passe avant l'image `NN.jpg` de la même scène.
 S'il est plus court que la phrase, sa dernière image reste figée jusqu'à la fin. Pense à mettre la ligne de crédit dans la description.

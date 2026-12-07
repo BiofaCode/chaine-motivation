@@ -30,6 +30,7 @@ pip install -r requirements.txt          # une seule fois (ffmpeg doit être ins
 
 python3 outils/monter.py nouvelle 002-mon-sujet          # crée le dossier d'une vidéo
 python3 outils/monter.py lecture videos/002-mon-sujet    # texte à lire + liste des visuels
+python3 outils/rushes.py videos/002-mon-sujet            # inventaire de tes plans perso (rushes/)
 python3 outils/images.py videos/002-mon-sujet            # génère les images manquantes (gratuit)
 python3 outils/monter.py tout    videos/002-mon-sujet    # vidéo longue + Shorts
 ```
@@ -45,6 +46,8 @@ Résultats dans `videos/NNN-sujet/rendu/` :
 - **Synchro** : transcription mot à mot avec Whisper, alignée sur le script. Sans Whisper, l'outil se cale sur les pauses de la voix.
 - **Images** : mouvement fluide sur chaque plan (zoom avant ou arrière, panoramique, montée, descente), tremblement et flash sur les moments forts (`impact`), étalonnage sombre façon cinéma, grain et vignette.
 - **Extraits vidéo** : acceptés à la place d'une image (`images/NN.mp4`), recadrés et étalonnés comme le reste.
+- **Tes plans perso** (`rushes/`, appelés avec `> plan:`) : vidéos iPhone/Android (HEVC, HDR, rotation), photos JPG/HEIC. Un plan vertical dans la vidéo 16:9 (ou horizontal dans un Short) est posé net au centre sur un fond flouté ; léger glissement de caméra.
+- **Compteur** : `compteur: JOUR 1/30` en tête du script incruste un badge « JOUR X/30 » avec barre de progression.
 - **Sous-titres** : 1 à 3 mots à la fois, en majuscules, le mot prononcé surligné en jaune.
 - **Son** : musique de fond baissée automatiquement quand tu parles, whoosh et impacts.
 - **Image manquante** : une carte provisoire avec la description du visuel, pour voir le rythme avant d'avoir toutes les images.
@@ -53,7 +56,7 @@ Résultats dans `videos/NNN-sujet/rendu/` :
 
 ```
 docs/        guides : format du script, enregistrement, images, idées de sujets
-outils/      monter.py (le moteur de montage), images.py (génération d'images)
+outils/      monter.py (montage), images.py (images générées), rushes.py (inventaire de tes plans)
 videos/      un dossier par vidéo (script.md, audio/, images/, rendu/)
 musique/     musiques libres de droits (YouTube Audio Library, etc.)
 sfx/         bruitages (générés automatiquement si vide)

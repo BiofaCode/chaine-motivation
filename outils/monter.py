@@ -12,6 +12,7 @@ Dossier d'une vidéo :
     script.md          le script (format décrit dans docs/format-script.md)
     audio/voix.*       ton enregistrement (wav, m4a, mp3...)
     images/NN.jpg|png|mp4   un visuel par scène (NN = numéro de scène, 01, 02...)
+    rushes/            tes propres plans en vrac (voir outils/rushes.py), appelés avec « > plan: »
     rendu/             ce que l'outil produit
 """
 from __future__ import annotations
@@ -31,14 +32,21 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
+
+try:  # photos HEIC d'iPhone
+    from pillow_heif import register_heif_opener
+    register_heif_opener()
+    HEIC_OK = True
+except ImportError:
+    HEIC_OK = False
 
 RACINE = Path(__file__).resolve().parent.parent
 POLICES = RACINE / "polices"
 FPS = 30
 FORMATS = {"long": (1920, 1080), "short": (1080, 1920)}
-EXT_IMAGES = (".jpg", ".jpeg", ".png", ".webp")
-EXT_VIDEOS = (".mp4", ".mov", ".webm", ".mkv")
+EXT_IMAGES = (".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif")
+EXT_VIDEOS = (".mp4", ".mov", ".webm", ".mkv", ".m4v", ".3gp")
 EFFETS = ("zoom_in", "zoom_out", "pan_gauche", "pan_droite", "monte", "descend", "fixe")
 # Étalonnage « cinéma sombre » appliqué à tous les plans
 ETALONNAGE = "eq=contrast=1.08:saturation=1.12:brightness=-0.02,vignette=angle=PI/4.5,noise=alls=5:allf=t"
@@ -57,6 +65,38 @@ def duree_media(path: Path) -> float:
     r = run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
              "-of", "default=nw=1:nk=1", str(path)])
     return float(r.stdout.strip())
+
+
+def sonder_video(path: Path) -> dict:
+    """Durée, taille affichée (rotation du téléphone comprise), fps et HDR d'une vidéo."""
+    r = run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+             "stream=width,height,r_frame_rate,color_transfer,codec_name:stream_tags=rotate"
+             ":stream_side_data=rotation:format=duration", "-of", "json", str(path)])
+    d = json.loads(r.stdout)
+    st = (d.get("streams") or [{}])[0]
+    rot = 0
+    try:
+        rot = int(float(st.get("tags", {}).get("rotate", 0)))
+    except ValueError:
+        pass
+    for sd in st.get("side_data_list", []) or []:
+        if "rotation" in sd:
+            rot = int(float(sd["rotation"]))
+    w, h = int(st.get("width", 0)), int(st.get("height", 0))
+    if abs(rot) % 180 == 90:
+        w, h = h, w
+    num, _, den = (st.get("r_frame_rate") or "30/1").partition("/")
+    fps = float(num) / float(den or 1) if float(den or 1) else 30.0
+    return {"duree": float(d.get("format", {}).get("duration", 0) or 0), "largeur": w, "hauteur": h,
+            "rotation": rot, "fps": fps, "codec": st.get("codec_name", "?"),
+            "hdr": st.get("color_transfer") in ("arib-std-b67", "smpte2084")}
+
+
+def orientation(w: int, h: int) -> str:
+    if not w or not h:
+        return "?"
+    r = w / h
+    return "horizontale" if r > 1.15 else "verticale" if r < 0.87 else "carrée"
 
 
 def normaliser(mot: str) -> str:
@@ -79,6 +119,8 @@ class Scene:
     image: str = ""
     impact: bool = False
     debut_clip: float = 0.0
+    plan: str = ""       # fichier de rushes/ (tes propres plans)
+    compteur: str = ""   # ex. « JOUR 3/30 », badge incrusté en haut à gauche
     t0: float = 0.0
     t1: float = 0.0
     mots: list = field(default_factory=list)  # [(mot, t0, t1)]
@@ -93,9 +135,9 @@ class Short:
 
 def lire_script(dossier: Path) -> tuple[str, list[Scene], list[Short]]:
     """Format : chaque ligne '- texte' est une scène parlée ; les lignes '> clé: valeur'
-    qui suivent la décrivent (visuel, effet, image, impact, debut).
-    En tête : 'short: 3-12 | Titre du short'."""
-    titre, scenes, shorts = dossier.name, [], []
+    qui suivent la décrivent (visuel, effet, image, plan, impact, debut, compteur).
+    En tête : 'short: 3-12 | Titre du short' et 'compteur: JOUR 1/30'."""
+    titre, scenes, shorts, compteur_tete = dossier.name, [], [], ""
     for ligne in (dossier / "script.md").read_text(encoding="utf-8").splitlines():
         s = ligne.strip()
         if s.startswith("# ") and titre == dossier.name:
@@ -104,6 +146,8 @@ def lire_script(dossier: Path) -> tuple[str, list[Scene], list[Short]]:
             m = re.match(r"short:\s*(\d+)\s*-\s*(\d+)\s*\|?\s*(.*)", s, re.I)
             if m:
                 shorts.append(Short(int(m[1]), int(m[2]), m[3].strip()))
+        elif s.lower().startswith("compteur:") and not scenes:
+            compteur_tete = s.split(":", 1)[1].strip()
         elif s.startswith("- "):
             scenes.append(Scene(n=len(scenes) + 1, texte=s[2:].strip()))
         elif s.startswith(">") and scenes:
@@ -117,23 +161,52 @@ def lire_script(dossier: Path) -> tuple[str, list[Scene], list[Short]]:
                 sc.effet = val
             elif cle == "image":
                 sc.image = val
+            elif cle == "plan":
+                sc.plan = val
+            elif cle == "compteur":
+                sc.compteur = val
             elif cle == "impact":
                 sc.impact = val.lower() in ("oui", "yes", "1", "true", "")
             elif cle == "debut":
                 sc.debut_clip = float(val.replace(",", "."))
     if not scenes:
         raise SystemExit("Aucune scène trouvée : les phrases à lire doivent commencer par '- '.")
+    courant = compteur_tete  # un « > compteur: » vaut pour sa scène et les suivantes
     for sc in scenes:
         if sc.effet not in EFFETS:
             sc.effet = random.Random(sc.n).choice(EFFETS[:6])
+        if sc.compteur:
+            courant = "" if sc.compteur.lower() in ("non", "aucun", "off") else sc.compteur
+        sc.compteur = courant
     return titre, scenes, shorts
+
+
+def est_perso(sc: Scene) -> bool:
+    """Scène prévue avec un plan filmé par toi (« > plan: » ou visuel « PERSO: »)."""
+    return bool(sc.plan) or sc.visuel.upper().startswith("PERSO:")
+
+
+def _chercher(dossier_: Path, nom: str) -> Path | None:
+    """Trouve un fichier par son nom, sans tenir compte des majuscules ni de l'extension .heic convertie."""
+    p = dossier_ / nom
+    if p.exists():
+        return p
+    if not dossier_.is_dir():
+        return None
+    nom_l = nom.lower()
+    for f in dossier_.iterdir():
+        if f.name.lower() == nom_l:
+            return f
+    return None
 
 
 def trouver_media(dossier: Path, sc: Scene) -> Path | None:
     imgs = dossier / "images"
+    if sc.plan:
+        return _chercher(dossier / "rushes", sc.plan)
     if sc.image:
-        p = imgs / sc.image
-        return p if p.exists() else None
+        p = (imgs / sc.image).resolve()
+        return p if p.exists() else _chercher(imgs, sc.image)
     for ext in EXT_VIDEOS + EXT_IMAGES:  # un extrait vidéo passe avant une image
         for nom in (f"{sc.n:02d}{ext}", f"{sc.n}{ext}", f"{sc.n:03d}{ext}"):
             if (imgs / nom).exists():
@@ -171,6 +244,8 @@ def transcrire(audio: Path, cache: Path) -> list[tuple[str, float, float]] | Non
     if cache.exists() and cache.stat().st_mtime > audio.stat().st_mtime:
         return [tuple(x) for x in json.loads(cache.read_text())]
     try:
+        import os
+        os.environ.setdefault("HF_HUB_DISABLE_XET", "1")  # téléchargement classique (le serveur Xet peut être bloqué)
         from faster_whisper import WhisperModel
         info("Transcription mot à mot (Whisper)…")
         modele = WhisperModel("small", device="cpu", compute_type="int8")
@@ -266,7 +341,7 @@ def carte_provisoire(sc: Scene, W: int, H: int) -> Image.Image:
         d.ellipse([W / 2 - r, H / 2 - r * 0.7, W / 2 + r, H / 2 + r * 0.7], fill=c)
     d.text((W * 0.12, H * 0.08), f"SCÈNE {sc.n:02d}", font=police(int(H * 0.07)), fill=(255, 200, 60))
     lignes, ligne = [], ""
-    for mot in (sc.visuel or sc.texte).split():
+    for mot in (re.sub(r"^\s*(GEN|PERSO)\s*:\s*", "", sc.visuel, flags=re.I) or sc.texte).split():
         if len(ligne + mot) > (28 if W > H else 14):
             lignes.append(ligne)
             ligne = ""
@@ -275,7 +350,9 @@ def carte_provisoire(sc: Scene, W: int, H: int) -> Image.Image:
     f = police(int(H * 0.045), "Montserrat-ExtraBold.ttf")
     for j, l in enumerate(lignes[:6]):
         d.text((W * 0.12, H * 0.22 + j * H * 0.065), l.strip(), font=f, fill=(235, 235, 235))
-    d.text((W * 0.12, H * 0.88), "à fournir : images/%02d.jpg" % sc.n, font=police(int(H * 0.035), "Montserrat-ExtraBold.ttf"), fill=(150, 150, 150))
+    bas = f"plan perso : rushes/{sc.plan}" if sc.plan else (
+        "plan perso à filmer" if est_perso(sc) else "à fournir : images/%02d.jpg" % sc.n)
+    d.text((W * 0.12, H * 0.88), bas, font=police(int(H * 0.035), "Montserrat-ExtraBold.ttf"), fill=(150, 150, 150))
     return img
 
 
@@ -302,6 +379,39 @@ def couvrir(img: Image.Image, W: int, H: int, marge: float) -> Image.Image:
     return img.crop((x, y, x + Wm, y + Hm))
 
 
+def filtre_video(media: Path, sc: Scene, W: int, H: int, d: float) -> str:
+    """Graphe ffmpeg d'un plan vidéo : même orientation -> plein cadre ; orientation différente
+    (vertical dans la vidéo 16:9, horizontal dans un Short) -> plan net au centre sur fond flouté.
+    Puis léger glissement de caméra (Ken Burns), flash si impact, étalonnage."""
+    info_v = sonder_video(media)
+    w, h = info_v["largeur"] or W, info_v["hauteur"] or H
+    tete = f"fps={FPS},setsar=1"
+    if info_v["hdr"]:  # vidéo HDR d'iPhone : retour en couleurs normales (sinon image délavée)
+        tete = ("zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable:desat=0,"
+                "zscale=t=bt709:m=bt709:r=tv,format=yuv420p," + tete)
+    m = 1.06  # marge pour le glissement
+    Wm, Hm = int(W * m) // 2 * 2, int(H * m) // 2 * 2
+    portrait_src, portrait_cible = w < h, W < H
+    if portrait_src != portrait_cible and orientation(w, h) != "carrée":
+        if portrait_cible:  # plan horizontal dans un Short : carré net au centre (comme les images)
+            avant = f"scale=-2:{Wm},crop={Wm}:{Wm}"
+        else:               # plan vertical dans la vidéo 16:9 : plan entier en hauteur
+            avant = f"scale=-2:{Hm}"
+        corps = (f"[0:v]{tete},split=2[f][a];"
+                 f"[f]scale={Wm}:{Hm}:force_original_aspect_ratio=increase,crop={Wm}:{Hm},"
+                 f"gblur=sigma=30,eq=brightness=-0.22:saturation=0.8[fond];"
+                 f"[a]{avant}[net];[fond][net]overlay=(W-w)/2:(H-h)/2[c]")
+    else:
+        corps = f"[0:v]{tete},scale={Wm}:{Hm}:force_original_aspect_ratio=increase,crop={Wm}:{Hm}[c]"
+    # glissement lent d'un coin vers l'autre (sens selon la scène), sans saccade de zoom
+    sens = sc.n % 4
+    fx = f"(t/{d:.3f})" if sens in (0, 1) else f"(1-t/{d:.3f})"
+    fy = f"(t/{d:.3f})" if sens in (0, 2) else f"(1-t/{d:.3f})"
+    flash = ",fade=t=in:st=0:d=0.18:color=white" if sc.impact else ""
+    return (f"{corps};[c]tpad=stop_mode=clone:stop_duration={d:.2f},"
+            f"crop={W}:{H}:x='(iw-ow)*{fx}':y='(ih-oh)*{fy}'{flash},{ETALONNAGE},format=yuv420p[v]")
+
+
 def rendre_scene(args: tuple) -> Path:
     media, sc_dict, W, H, sortie = args
     sc = Scene(**{k: v for k, v in sc_dict.items() if k != "mots"})
@@ -310,14 +420,13 @@ def rendre_scene(args: tuple) -> Path:
     enc = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-r", str(FPS)]
 
     if media and media.suffix.lower() in EXT_VIDEOS:
-        vf = (f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,"
-              f"fps={FPS},tpad=stop_mode=clone:stop_duration={d:.2f},{ETALONNAGE}")  # fige la fin si trop court
-        run(["ffmpeg", "-y", "-ss", str(sc.debut_clip), "-i", str(media),
-             "-t", f"{n_img / FPS:.3f}", "-vf", vf, "-an", *enc, str(sortie)])
+        run(["ffmpeg", "-y", "-ss", str(sc.debut_clip), "-i", str(media), "-t", f"{n_img / FPS:.3f}",
+             "-filter_complex", filtre_video(media, sc, W, H, d), "-map", "[v]", "-an", *enc, str(sortie)])
         return sortie
 
     marge = 1.18
-    base = couvrir(Image.open(media) if media else carte_provisoire(sc, W, H), W, H, marge)
+    source = ImageOps.exif_transpose(Image.open(media)) if media else carte_provisoire(sc, W, H)
+    base = couvrir(source, W, H, marge)
     Wb, Hb = base.size
     rng = random.Random(sc.n * 7)
     proc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
@@ -429,6 +538,48 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     sortie.write_text(entete + "\n".join(lignes) + "\n", encoding="utf-8")
 
 
+# ---------------------------------------------------------------- compteur « JOUR X/30 »
+def badge_compteur(texte: str, fmt: str, sortie: Path) -> Path:
+    """Badge discret (fond sombre, texte blanc, accent doré, barre de progression si « X/Y »)."""
+    k = 1.0 if fmt == "long" else 1.25
+    f = police(int(46 * k))
+    m = re.search(r"(\d+)\s*/\s*(\d+)", texte)
+    l_txt = int(f.getlength(texte.upper()))
+    w, h = l_txt + int(70 * k), int((92 if m else 74) * k)
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([0, 0, w - 1, h - 1], radius=int(14 * k), fill=(10, 10, 14, 170))
+    d.rounded_rectangle([int(12 * k), int(14 * k), int(19 * k), int(60 * k)], radius=3, fill=(255, 196, 40, 255))
+    d.text((int(32 * k), int(8 * k)), texte.upper(), font=f, fill=(255, 255, 255, 255))
+    if m:
+        frac = min(max(int(m[1]) / max(int(m[2]), 1), 0), 1)
+        x0, x1, y = int(32 * k), w - int(20 * k), int(72 * k)
+        d.rounded_rectangle([x0, y, x1, y + int(8 * k)], radius=4, fill=(255, 255, 255, 60))
+        if frac > 0:
+            d.rounded_rectangle([x0, y, x0 + max(int((x1 - x0) * frac), 8), y + int(8 * k)],
+                                radius=4, fill=(255, 196, 40, 255))
+    img.save(sortie)
+    return sortie
+
+
+def badges_pour(scenes: list[Scene], fmt: str, dossier_tmp: Path) -> list[tuple[Path, float, float]]:
+    """Regroupe les scènes consécutives qui ont le même compteur : (image du badge, début, fin)."""
+    segments: list[list] = []
+    for sc in scenes:
+        if not sc.compteur:
+            continue
+        if segments and segments[-1][0] == sc.compteur and abs(segments[-1][2] - sc.t0) < 0.05:
+            segments[-1][2] = sc.t1
+        else:
+            segments.append([sc.compteur, sc.t0, sc.t1])
+    dossier_tmp.mkdir(parents=True, exist_ok=True)
+    sortie = []
+    for k, (txt, a, b) in enumerate(segments):
+        png = badge_compteur(txt, fmt, dossier_tmp / f"badge_{fmt}_{k:02d}.png")
+        sortie.append((png, max(a, 0.0), b))
+    return sortie
+
+
 # ---------------------------------------------------------------- bruitages
 def sfx_par_defaut() -> dict[str, Path]:
     """Génère des bruitages simples et libres de droits s'il n'y en a pas dans sfx/."""
@@ -475,7 +626,8 @@ def musique_de_fond(dossier: Path) -> Path | None:
 
 # ---------------------------------------------------------------- assemblage
 def assembler(muette: Path, voix: Path, scenes: list[Scene], ass: Path, sortie: Path,
-              musique: Path | None, debut_audio: float = 0.0, duree: float | None = None) -> None:
+              musique: Path | None, debut_audio: float = 0.0, duree: float | None = None,
+              badges: list[tuple[Path, float, float]] | None = None, fmt: str = "long") -> None:
     sfx = sfx_par_defaut()
     entrees = ["-i", str(muette), "-ss", f"{debut_audio:.3f}"]
     if duree:
@@ -505,7 +657,15 @@ def assembler(muette: Path, voix: Path, scenes: list[Scene], ass: Path, sortie: 
         mix.append(f"[s{idx}]")
         idx += 1
     graphe.append(f"{''.join(mix)}amix=inputs={len(mix)}:duration=first:normalize=0,alimiter=limit=0.95[a]")
-    graphe.append(f"[0:v]ass='{ass.as_posix()}':fontsdir='{POLICES.as_posix()}'[v]")
+    flux = "[0:v]"
+    W, H = FORMATS[fmt]
+    bx, by = (40, 36) if fmt == "long" else (48, int(H * 0.11))  # sous la barre de recherche des Shorts
+    for j, (png, a, b) in enumerate(badges or []):
+        entrees += ["-i", str(png)]
+        graphe.append(f"{flux}[{idx}:v]overlay={bx}:{by}:enable='between(t,{a:.3f},{b:.3f})'[vb{j}]")
+        flux = f"[vb{j}]"
+        idx += 1
+    graphe.append(f"{flux}ass='{ass.as_posix()}':fontsdir='{POLICES.as_posix()}'[v]")
     run(["ffmpeg", "-y", *entrees, "-filter_complex", ";".join(graphe), "-map", "[v]", "-map", "[a]",
          "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
          "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(sortie)])
@@ -537,7 +697,7 @@ def cmd_nouvelle(nom: str) -> None:
     d = RACINE / "videos" / nom
     if d.exists():
         raise SystemExit(f"{d} existe déjà")
-    for sous in ("images", "audio", "rendu"):
+    for sous in ("images", "audio", "rushes", "rendu"):
         (d / sous).mkdir(parents=True)
     shutil.copy(RACINE / "docs" / "modele-script.md", d / "script.md")
     print(f"Créé : {d}")
@@ -548,10 +708,13 @@ def cmd_lecture(dossier: Path) -> None:
     (dossier / "rendu").mkdir(exist_ok=True)
     texte = "\n\n".join(sc.texte for sc in scenes)
     (dossier / "rendu" / "texte_a_lire.txt").write_text(f"{titre}\n\n{texte}\n", encoding="utf-8")
-    lignes = [f"# Visuels à trouver — {titre}\n", "| Fichier | Effet | Visuel recherché | Phrase |", "|---|---|---|---|"]
+    lignes = [f"# Visuels à trouver — {titre}\n", "| Fichier | Type | Effet | Visuel recherché | Phrase |",
+              "|---|---|---|---|---|"]
     for sc in scenes:
         ok = "✅" if trouver_media(dossier, sc) else "⬜"
-        lignes.append(f"| {ok} {sc.image or f'{sc.n:02d}.jpg'} | {sc.effet}{' 💥' if sc.impact else ''} | {sc.visuel} | {sc.texte[:70]} |")
+        fichier = f"rushes/{sc.plan}" if sc.plan else (sc.image or f"{sc.n:02d}.jpg")
+        genre = "🎥 perso" if est_perso(sc) else "🖼️ générée"
+        lignes.append(f"| {ok} {fichier} | {genre} | {sc.effet}{' 💥' if sc.impact else ''} | {sc.visuel} | {sc.texte[:70]} |")
     (dossier / "rendu" / "visuels.md").write_text("\n".join(lignes) + "\n", encoding="utf-8")
     mots = len(texte.split())
     print(f"{len(scenes)} scènes, {mots} mots ≈ {mots / 150:.1f} min de voix")
@@ -575,7 +738,8 @@ def cmd_video(dossier: Path, prep=None) -> None:
     ecrire_sous_titres(scenes, "long", ass)
     sortie = rendu / f"{dossier.name}.mp4"
     info("Assemblage : voix + musique + bruitages + sous-titres…")
-    assembler(muette, voix, scenes, ass, sortie, musique_de_fond(dossier))
+    assembler(muette, voix, scenes, ass, sortie, musique_de_fond(dossier),
+              badges=badges_pour(scenes, "long", rendu / "_travail_long"), fmt="long")
     planche_controle(sortie, scenes, rendu / "controle_long.jpg")
     shutil.rmtree(rendu / "_travail_long", ignore_errors=True)
     print(f"✅ Vidéo : {sortie}  ({duree_media(sortie) / 60:.1f} min)")
@@ -603,7 +767,8 @@ def cmd_shorts(dossier: Path, prep=None) -> None:
         ass = rendu / f"sous_titres_short{k}.ass"
         ecrire_sous_titres(decal, "short", ass)
         sortie = rendu / f"short_{k:02d}.mp4"
-        assembler(muette, voix, decal, ass, sortie, musique_de_fond(dossier), debut, fin - debut)
+        assembler(muette, voix, decal, ass, sortie, musique_de_fond(dossier), debut, fin - debut,
+                  badges=badges_pour(decal, "short", rendu / f"_travail_short{k}"), fmt="short")
         planche_controle(sortie, decal, rendu / f"controle_short{k}.jpg")
         shutil.rmtree(rendu / f"_travail_short{k}", ignore_errors=True)
         print(f"✅ Short {k} « {sh.titre} » : {sortie}  ({duree_media(sortie):.0f}s)")

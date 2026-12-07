@@ -28,8 +28,16 @@ short: 33-45 | Titre du Short 2
 | `impact` | Moment fort | `oui` |
 | `image` | Nom de fichier précis (sinon `images/NN.jpg`) | ex. `bambou.png`, `combat.mp4` |
 | `debut` | Pour un extrait vidéo : seconde de départ | ex. `12.5` |
+| `plan` | Un de tes plans perso, cherché dans `rushes/` (majuscules indifférentes) | ex. `IMG_1234.MOV` |
+| `compteur` | Change le badge à partir de cette scène (`non` pour le masquer) | ex. `JOUR 2/30` |
 
 Les images sont trouvées automatiquement par numéro de scène : `images/01.jpg`, `images/02.png`, `images/03.mp4`…
+
+### Plans perso, images générées et compteur
+- `> visuel: PERSO: …` : scène prévue avec un de tes plans. `outils/images.py` ne génère rien pour elle ; tant que le plan manque, une carte provisoire « plan perso à filmer » s'affiche.
+- `> visuel: GEN: …` : image générée (le préfixe est retiré du prompt).
+- `> plan: IMG_1234.MOV` : le fichier exact dans `rushes/` (vidéo ou photo). Avec `> debut: 3.5` pour commencer plus loin dans la vidéo.
+- En tête du script, `compteur: JOUR 1/30` affiche un badge discret en haut à gauche (vidéo longue et Shorts) ; `> compteur: JOUR 2/30` sur une scène le change à partir de là.
 La commande `lecture` génère `rendu/visuels.md`, la liste à cocher de tous les visuels.
 
 ## Règles d'écriture de la chaîne
