@@ -9,7 +9,7 @@ Les [À COMPLÉTER : ...] sont à remplacer avant d'enregistrer.
 -->
 
 short: 1-10 | Job à 60 %, école à 40 %, une agence. Voilà ma semaine.
-short: 47-58 | La règle qui m'empêche de tout lâcher
+short: 42-49 | Mes 3 règles pour tout faire tenir
 
 ## Accroche
 
@@ -133,6 +133,12 @@ short: 47-58 | La règle qui m'empêche de tout lâcher
 - Et à midi, je n'avais encore rien fait pour moi.
 > visuel: PERSO: assiette ou pause de midi, montre au poignet
 > effet: pan_gauche
+- J'ai dit oui à tout. Chaque nouvelle idée devenait un nouveau projet.
+> visuel: PERSO: post-it ou notes d'idées collés partout sur un bureau
+> effet: zoom_out
+- Et à force de tout commencer, je ne finissais plus rien.
+> visuel: GEN: plusieurs ponts inachevés au-dessus d'un gouffre, ambiance sombre
+> effet: pan_droite
 - Le problème, ce n'était pas le manque de temps.
 > visuel: GEN: sablier géant dans un désert sombre, sable qui coule
 > effet: zoom_in
@@ -182,6 +188,28 @@ short: 47-58 | La règle qui m'empêche de tout lâcher
 - Mais chaque semaine où je les suis, je sens la différence.
 > visuel: GEN: jeune homme qui marche d'un pas sûr dans une rue au lever du jour
 > effet: pan_droite
+- Un exemple concret, cette semaine : [À COMPLÉTER : un vrai moment de ta semaine où une règle t'a sauvé, ou où tu l'as cassée].
+> visuel: PERSO: plan de ta semaine qui illustre ce moment (écran, salle, trajet)
+> effet: zoom_in
+- [À COMPLÉTER : ce que ça a changé, en une ou deux phrases].
+> visuel: PERSO: même lieu, plan plus large
+> effet: zoom_out
+
+## Mes outils
+
+- Côté outils, je reste simple. Pas besoin d'une application parfaite.
+> visuel: PERSO: bureau vu de dessus, carnet, stylo, téléphone, ordinateur fermé
+> effet: descend
+- Un agenda pour les blocs. Un carnet pour vider ma tête. Un minuteur pour les sessions de travail.
+> visuel: PERSO: minuteur ou chronomètre du téléphone qui démarre, gros plan
+> effet: zoom_in
+- [À COMPLÉTER : les outils que tu utilises vraiment, par exemple ton agenda ou ton appli de notes].
+> visuel: PERSO: écran de l'outil, sans aucune donnée personnelle ou client visible
+> effet: pan_droite
+- Le meilleur système, c'est celui que tu utilises encore dans trois mois.
+> visuel: GEN: vieux carnet usé posé sur une table en bois, lumière chaude du soir
+> effet: zoom_in
+> impact: oui
 
 ## Pourquoi cette chaîne
 
@@ -197,6 +225,12 @@ short: 47-58 | La règle qui m'empêche de tout lâcher
 - Ici, tu verras les deux.
 > visuel: GEN: silhouette debout à la frontière entre une zone sombre et une zone lumineuse
 > effet: zoom_in
+- Chaque semaine, une vidéo. Ce que j'ai construit, ce que j'ai appris, ce que j'ai raté.
+> visuel: PERSO: planning de la semaine suivante, page encore vide
+> effet: zoom_in
+- Le travail, l'école, l'agence, le sport. Tout ce qui fait une vie bien remplie.
+> visuel: PERSO: montage rapide : clavier, cahier, écran, ballon (plans courts déjà filmés)
+> effet: pan_gauche
 - Et si ça peut t'aider à tenir ta propre semaine, alors ça vaut le coup.
 > visuel: PERSO: lever de soleil depuis une fenêtre ou un balcon
 > effet: zoom_out
@@ -213,6 +247,15 @@ short: 47-58 | La règle qui m'empêche de tout lâcher
 - Parce que c'est le seul moment de la journée qui m'appartient vraiment.
 > visuel: PERSO: café qui coule, cuisine éclairée par la lumière du matin
 > effet: descend
+- Le soir, je suis vidé. Entre le travail, l'école et les clients, il ne reste plus grand-chose.
+> visuel: PERSO: chaussures posées dans l'entrée le soir, lumière tamisée
+> effet: fixe
+- Le matin, personne ne m'a encore rien demandé. Pas de messages. Pas d'urgence.
+> visuel: PERSO: fenêtre au petit matin, rue encore vide
+> effet: zoom_in
+- Si je gagne mes matins, je gagne ma journée. C'est ce que je veux vérifier.
+> visuel: GEN: premier rayon de soleil qui frappe le visage d'un jeune homme de dos sur un balcon
+> effet: zoom_in
 - Le défi : [À COMPLÉTER : ta règle exacte, par exemple réveil à telle heure, pas de téléphone pendant trente minutes, et sport ou révisions avant le travail].
 > visuel: PERSO: liste du défi écrite à la main, gros plan
 > effet: fixe
@@ -241,6 +284,6 @@ short: 47-58 | La règle qui m'empêche de tout lâcher
 - Abonne-toi si tu veux suivre la suite.
 > visuel: GEN: jeune homme de dos sur un toit au lever du soleil, ville qui s'éveille
 > effet: monte
-- On se retrouve la semaine prochaine. Jour sept.
+- On se retrouve dans une semaine. Au jour huit.
 > visuel: PERSO: lumière qui s'éteint sur le bureau le soir
 > effet: zoom_out
