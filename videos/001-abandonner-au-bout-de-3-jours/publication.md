@@ -6,8 +6,7 @@
 3. Tu n'as pas un problème de motivation
 
 ## Miniature
-Le personnage de dos sous la pluie, un calendrier avec « JOUR 3 » barré en rouge.
-Texte court en gros : **JOUR 3**. Fond sombre, une seule couleur vive (rouge ou jaune).
+Prête : `branding/biofa/miniature-001.png`, « JOUR 3 / ET TU LÂCHES » sur la feuille de carnet.
 
 ## Description
 

@@ -50,6 +50,8 @@ EXT_VIDEOS = (".mp4", ".mov", ".webm", ".mkv", ".m4v", ".3gp")
 EFFETS = ("zoom_in", "zoom_out", "pan_gauche", "pan_droite", "monte", "descend", "fixe")
 # Étalonnage « cinéma sombre » appliqué à tous les plans
 ETALONNAGE = "eq=contrast=1.08:saturation=1.12:brightness=-0.02,vignette=angle=PI/4.5,noise=alls=5:allf=t"
+# Shorts : pas de vignette et image un peu plus claire, la page de carnet autour est déjà lumineuse
+ETALONNAGE_SHORT = "eq=contrast=1.06:saturation=1.12:brightness=0.03:gamma=1.18,noise=alls=5:allf=t"
 
 
 # ---------------------------------------------------------------- utilitaires
@@ -419,7 +421,7 @@ def filtre_video(media: Path, sc: Scene, W: int, H: int, d: float) -> str:
     fy = f"(t/{d:.3f})" if sens in (0, 2) else f"(1-t/{d:.3f})"
     flash = ",fade=t=in:st=0:d=0.18:color=white" if sc.impact else ""
     return (f"{corps};[c]tpad=stop_mode=clone:stop_duration={d:.2f},"
-            f"crop={W}:{H}:x='(iw-ow)*{fx}':y='(ih-oh)*{fy}'{flash},{ETALONNAGE},format=yuv420p[v]")
+            f"crop={W}:{H}:x='(iw-ow)*{fx}':y='(ih-oh)*{fy}'{flash},{ETALONNAGE_SHORT if H > W else ETALONNAGE},format=yuv420p[v]")
 
 
 def rendre_scene(args: tuple) -> Path:
@@ -440,7 +442,7 @@ def rendre_scene(args: tuple) -> Path:
     Wb, Hb = base.size
     rng = random.Random(sc.n * 7)
     proc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
-                             "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-vf", ETALONNAGE, *enc, str(sortie)],
+                             "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-vf", ETALONNAGE_SHORT if H > W else ETALONNAGE, *enc, str(sortie)],
                             stdin=subprocess.PIPE)
     for i in range(n_img):
         p = i / max(n_img - 1, 1)
@@ -507,7 +509,7 @@ def ass_temps(t: float) -> str:
 
 def ecrire_sous_titres(scenes: list[Scene], fmt: str, sortie: Path, decalage: float = 0.0) -> None:
     W, H = FORMATS[fmt]
-    taille, marge_v, align = (112, 100, 2) if fmt == "long" else (132, 600, 2)
+    taille, marge_v, align = (88, 96, 2) if fmt == "long" else (104, 600, 2)
     entete = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {W}
@@ -516,18 +518,21 @@ WrapStyle: 0
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Mot,Anton,{taille},&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,2,0,1,7,3,{align},80,80,{marge_v},1
+Style: Mot,Permanent Marker,{taille},&H006B2A1D,&H006B2A1D,&H00DCECF3,&H78000000,0,0,0,0,100,100,1,1.2,3,16,5,{align},80,80,{marge_v},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     lignes = []
-    jaune = r"{\c&H00D7FF&}"  # format BGR : jaune doré
+    rouge, encre = r"{\c&H2B32C8&}", r"{\c&H6B2A1D&}"  # format BGR : feutre rouge, feutre bleu
     for sc in scenes:
         mots = sc.mots
         # groupes de 1 à 3 mots, coupés sur la ponctuation
         groupes, g = [], []
         for m in mots:
+            if g and len(" ".join(w for w, _, _ in g + [m])) > (19 if fmt == "short" else 34):
+                groupes.append(g)  # une seule bande de papier, jamais deux lignes
+                g = []
             g.append(m)
             if len(g) == 3 or re.search(r"[.,!?;:…]$", m[0]):
                 groupes.append(g)
@@ -541,7 +546,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                 fin = g[wi + 1][1] if wi + 1 < len(g) else fin_groupe
                 if fin <= t0:
                     continue
-                texte = " ".join((jaune + w.upper() + r"{\c&HFFFFFF&}") if k == wi else w.upper()
+                texte = " ".join((rouge + w.upper() + encre) if k == wi else w.upper()
                                  for k, (w, _, _) in enumerate(g))
                 pop = r"{\fscx80\fscy80\t(0,90,\fscx100\fscy100)}" if wi == 0 else ""
                 lignes.append(f"Dialogue: 0,{ass_temps(t0 - decalage)},{ass_temps(fin - decalage)},Mot,,0,0,0,,{pop}{texte}")
@@ -550,25 +555,21 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
 # ---------------------------------------------------------------- compteur « JOUR X/30 »
 def badge_compteur(texte: str, fmt: str, sortie: Path) -> Path:
-    """Badge discret (fond sombre, texte blanc, accent doré, barre de progression si « X/Y »)."""
+    """Bout de papier : le jour au feutre, et les jours comptés en bâtons rouges si « X/Y »."""
+    sys.path.insert(0, str(RACINE / "branding"))
+    import carnet
     k = 1.0 if fmt == "long" else 1.25
-    f = police(int(46 * k))
+    f = police(int(50 * k), "PermanentMarker-Regular.ttf")
     m = re.search(r"(\d+)\s*/\s*(\d+)", texte)
-    l_txt = int(f.getlength(texte.upper()))
-    w, h = l_txt + int(70 * k), int((92 if m else 74) * k)
-    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    d.rounded_rectangle([0, 0, w - 1, h - 1], radius=int(14 * k), fill=(10, 10, 14, 170))
-    d.rounded_rectangle([int(12 * k), int(14 * k), int(19 * k), int(60 * k)], radius=3, fill=(255, 196, 40, 255))
-    d.text((int(32 * k), int(8 * k)), texte.upper(), font=f, fill=(255, 255, 255, 255))
-    if m:
-        frac = min(max(int(m[1]) / max(int(m[2]), 1), 0), 1)
-        x0, x1, y = int(32 * k), w - int(20 * k), int(72 * k)
-        d.rounded_rectangle([x0, y, x1, y + int(8 * k)], radius=4, fill=(255, 255, 255, 60))
-        if frac > 0:
-            d.rounded_rectangle([x0, y, x0 + max(int((x1 - x0) * frac), 8), y + int(8 * k)],
-                                radius=4, fill=(255, 196, 40, 255))
-    img.save(sortie)
+    jours, hb = int(m[1]) if m else 0, int(30 * k)
+    l_txt = f.getlength(texte.upper())
+    w = int(max(l_txt, carnet.largeur_batons(jours, hb) if jours else 0) + 56 * k)
+    h = int((126 if jours else 84) * k)
+    img = carnet.papier(w, h, int(28 * k), ep=2)
+    carnet.ecrit(img, (28 * k + l_txt / 2, 42 * k), texte.upper(), f, carnet.ENCRE)
+    if jours:
+        carnet.batons(img, int(32 * k), int(80 * k), jours, hb)
+    img.convert("RGBA").rotate(2, expand=True, resample=Image.BICUBIC).save(sortie)
     return sortie
 
 
@@ -588,6 +589,32 @@ def badges_pour(scenes: list[Scene], fmt: str, dossier_tmp: Path) -> list[tuple[
         png = badge_compteur(txt, fmt, dossier_tmp / f"badge_{fmt}_{k:02d}.png")
         sortie.append((png, max(a, 0.0), b))
     return sortie
+
+
+def pages_pour(dossier: Path, scenes: list[Scene], titre: str, tmp: Path) -> list[tuple[Path, float, float]]:
+    """Shorts : page de carnet autour de l'image, sauf pendant les plans filmés à la verticale (plein écran)."""
+    sys.path.insert(0, str(RACINE / "branding"))
+    import carnet
+    segments: list[list[float]] = []
+    for sc in scenes:
+        media = trouver_media(dossier, sc)
+        if media and media.suffix.lower() in EXT_VIDEOS:
+            v = sonder_video(media)
+            w, h = v["largeur"] or 16, v["hauteur"] or 9
+        elif media:
+            w, h = ImageOps.exif_transpose(Image.open(media)).size
+        else:
+            w, h = 16, 9
+        if orientation(w, h) == "verticale":
+            continue
+        if segments and abs(segments[-1][1] - sc.t0) < 0.05:
+            segments[-1][1] = sc.t1
+        else:
+            segments.append([sc.t0, sc.t1])
+    if not segments:
+        return []
+    png = carnet.page_short(titre or dossier.name, tmp / "page.png")
+    return [(png, a, b - 0.001) for a, b in segments]
 
 
 # ---------------------------------------------------------------- bruitages
@@ -637,7 +664,8 @@ def musique_de_fond(dossier: Path) -> Path | None:
 # ---------------------------------------------------------------- assemblage
 def assembler(muette: Path, voix: Path, scenes: list[Scene], ass: Path, sortie: Path,
               musique: Path | None, debut_audio: float = 0.0, duree: float | None = None,
-              badges: list[tuple[Path, float, float]] | None = None, fmt: str = "long") -> None:
+              badges: list[tuple[Path, float, float]] | None = None, fmt: str = "long",
+              pages: list[tuple[Path, float, float]] | None = None) -> None:
     sfx = sfx_par_defaut()
     entrees = ["-i", str(muette), "-ss", f"{debut_audio:.3f}"]
     if duree:
@@ -670,9 +698,12 @@ def assembler(muette: Path, voix: Path, scenes: list[Scene], ass: Path, sortie: 
     flux = "[0:v]"
     W, H = FORMATS[fmt]
     bx, by = (40, 36) if fmt == "long" else (48, int(H * 0.11))  # sous la barre de recherche des Shorts
-    for j, (png, a, b) in enumerate(badges or []):
+    if pages:
+        bx, by = 96, 580  # posé sur la photo, sous le titre écrit
+    calques = [(*p, 0, 0) for p in pages or []] + [(*b, bx, by) for b in badges or []]
+    for j, (png, a, b, x, y) in enumerate(calques):
         entrees += ["-i", str(png)]
-        graphe.append(f"{flux}[{idx}:v]overlay={bx}:{by}:enable='between(t,{a:.3f},{b:.3f})'[vb{j}]")
+        graphe.append(f"{flux}[{idx}:v]overlay={x}:{y}:enable='between(t,{a:.3f},{b:.3f})'[vb{j}]")
         flux = f"[vb{j}]"
         idx += 1
     graphe.append(f"{flux}ass='{ass.as_posix()}':fontsdir='{POLICES.as_posix()}'[v]")
@@ -778,7 +809,8 @@ def cmd_shorts(dossier: Path, prep=None) -> None:
         ecrire_sous_titres(decal, "short", ass)
         sortie = rendu / f"short_{k:02d}.mp4"
         assembler(muette, voix, decal, ass, sortie, musique_de_fond(dossier), debut, fin - debut,
-                  badges=badges_pour(decal, "short", rendu / f"_travail_short{k}"), fmt="short")
+                  badges=badges_pour(decal, "short", rendu / f"_travail_short{k}"), fmt="short",
+                  pages=pages_pour(dossier, decal, sh.titre, rendu / f"_travail_short{k}"))
         planche_controle(sortie, decal, rendu / f"controle_short{k}.jpg")
         shutil.rmtree(rendu / f"_travail_short{k}", ignore_errors=True)
         print(f"✅ Short {k} « {sh.titre} » : {sortie}  ({duree_media(sortie):.0f}s)")

@@ -8,7 +8,7 @@
 ## Miniature
 Un bureau de nuit vu de dos, l'écran allumé, un sac de sport posé à côté.
 Texte court en gros : **60 % + 40 % + 1 AGENCE**, ou **JOUR 1/30**.
-Fond sombre, une seule couleur vive (jaune, comme les sous-titres).
+Style carnet : titre sur la feuille déchirée à gauche, ta photo à droite.
 
 ## Description
 

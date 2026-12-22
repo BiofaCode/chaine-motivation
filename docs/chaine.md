@@ -1,7 +1,7 @@
 # Fiche de la chaîne
 
 Visuels dans `branding/biofa/` et `branding/fabs/` (planche de comparaison : `branding/apercu.png`).
-Pour les refaire : `python3 branding/generer.py`.
+Pour les refaire : `python3 branding/carnet.py`.
 
 ## Description YouTube
 
@@ -69,4 +69,4 @@ discipline, habitudes, motivation, routine du matin, productivité, organisation
   - Quand une vidéo contient des extraits de *Sintel*, ajouter la ligne :
     `Extraits : « Sintel » © Blender Foundation | durian.blender.org — CC BY 3.0`
 - [ ] **Miniatures personnalisées** : vérifier le compte par téléphone (Paramètres, Fonctionnalités) pour pouvoir importer `miniature-*.png`.
-- [ ] **Modèle de miniature** : `miniature-modele.png` (photo à gauche, 2 ou 3 mots en gros à droite, dernier mot en doré).
+- [ ] **Modèle de miniature** : `miniature-modele.png` (titre court sur une feuille déchirée à gauche, sujet de la photo à droite, dernière ligne en rouge). Claude les fait pour chaque vidéo : `python3 branding/carnet.py miniature PHOTO "LIGNE 1|LIGNE 2" SORTIE.png --jours 3`.
