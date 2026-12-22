@@ -38,7 +38,7 @@ def generer(prompt: str, seed: int, cle: str | None) -> Image.Image:
         params["model"] = "flux"
     url = f"https://image.pollinations.ai/prompt/{q}?{urllib.parse.urlencode(params)}"
     req = urllib.request.Request(url, headers={"Authorization": f"Bearer {cle}"} if cle else {})
-    for essai in range(6):
+    for essai in range(12):
         try:
             with urllib.request.urlopen(req, timeout=180) as r:
                 img = Image.open(io.BytesIO(r.read())).convert("RGB")
@@ -46,7 +46,9 @@ def generer(prompt: str, seed: int, cle: str | None) -> Image.Image:
                     img = img.crop((0, 0, img.width, int(img.height * 0.92)))
                 return img
         except urllib.error.HTTPError as e:
-            attente = 50 if e.code in (402, 429) else 15 * (essai + 1)
+            # limite gratuite partagée par réseau : le service indique le délai exact (« Retry after 19s »)
+            m = re.search(r"Retry after (\d+)s", e.read().decode("utf-8", "replace"))
+            attente = int(m[1]) + 1 if m else 50 if e.code in (402, 429) else 15 * (essai + 1)
             print(f"   ↻ HTTP {e.code}, nouvel essai dans {attente}s", flush=True)
             time.sleep(attente)
         except Exception as e:  # réseau

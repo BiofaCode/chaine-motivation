@@ -249,8 +249,18 @@ def transcrire(audio: Path, cache: Path) -> list[tuple[str, float, float]] | Non
         from faster_whisper import WhisperModel
         info("Transcription mot à mot (Whisper)…")
         modele = WhisperModel("small", device="cpu", compute_type="int8")
-        segs, _ = modele.transcribe(str(audio), language="fr", word_timestamps=True, vad_filter=True)
-        mots = [(w.word.strip(), w.start, w.end) for s in segs for w in s.words]
+        # Décodage par ffmpeg : le lecteur interne de faster-whisper casse avec PyAV 19
+        brut = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", str(audio), "-f", "f32le", "-ac", "1",
+                               "-ar", "16000", "-"], capture_output=True, check=True).stdout
+        segs, _ = modele.transcribe(np.frombuffer(brut, dtype=np.float32), language="fr",
+                                    word_timestamps=True, vad_filter=True)
+        mots = []
+        for w in (w for s in segs for w in s.words):
+            t = w.word.strip()
+            if mots and t[:1] in "'’-" and t:  # Whisper coupe « d'avoir » en « d » + « 'avoir »
+                mots[-1] = (mots[-1][0] + t, mots[-1][1], w.end)
+            else:
+                mots.append((t, w.start, w.end))
         cache.write_text(json.dumps(mots, ensure_ascii=False))
         return mots
     except Exception as e:  # modèle indisponible (réseau) -> mode approximatif

@@ -1,5 +1,7 @@
 # Calendrier des premières semaines
 
+> Pour démarrer, suis plutôt [par-ou-commencer.md](par-ou-commencer.md), plus léger. Ce calendrier sert une fois le rythme pris.
+
 **Rythme** : 1 vidéo longue par semaine + 2 ou 3 Shorts.
 **Ton temps** : 2 à 3 h par semaine au maximum. Tout le reste (script, choix des plans, montage, Shorts, titres) est fait par Claude.
 
