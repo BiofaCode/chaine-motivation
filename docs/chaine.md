@@ -1,7 +1,6 @@
 # Fiche de la chaîne
 
-Visuels dans `branding/biofa/` et `branding/fabs/` (planche de comparaison : `branding/apercu.png`).
-Pour les refaire : `python3 branding/carnet.py`.
+Nom retenu : **BIOFA**. Logo et bannière : à refaire à partir des images filmées par Fabio (les styles noir et or, puis carnet, ne lui plaisaient pas).
 
 ## Description YouTube
 
@@ -41,7 +40,7 @@ discipline, habitudes, motivation, routine du matin, productivité, organisation
 - FABS : `Job, école, business, sport. Je construis tout en même temps et je documente. ⤵️` (81 caractères)
 
 ## Configuration YouTube Studio (checklist)
-- [ ] **Créer la chaîne** depuis le compte Google : photo de profil, Paramètres, « Créer une chaîne ». Nom : BIOFA ou FABS.
+- [ ] **Créer la chaîne** depuis le compte Google : photo de profil, Paramètres, « Créer une chaîne ». Nom : BIOFA.
 - [ ] **Identifiant** : `@biofa` (sinon `@biofa.off`, `@itsbiofa`) ou `@fabs` (sinon `@fabs.off`, `@fabsvlog`). À choisir avec soin : YouTube limite les changements.
 - [ ] **Photo de profil** : `logo.png` (800×800).
 - [ ] **Bannière** : `banniere.png` (2560×1440), puis vérifier l'aperçu sur mobile, ordinateur et TV.
@@ -69,4 +68,4 @@ discipline, habitudes, motivation, routine du matin, productivité, organisation
   - Quand une vidéo contient des extraits de *Sintel*, ajouter la ligne :
     `Extraits : « Sintel » © Blender Foundation | durian.blender.org — CC BY 3.0`
 - [ ] **Miniatures personnalisées** : vérifier le compte par téléphone (Paramètres, Fonctionnalités) pour pouvoir importer `miniature-*.png`.
-- [ ] **Modèle de miniature** : `miniature-modele.png` (titre court sur une feuille déchirée à gauche, sujet de la photo à droite, dernière ligne en rouge). Claude les fait pour chaque vidéo : `python3 branding/carnet.py miniature PHOTO "LIGNE 1|LIGNE 2" SORTIE.png --jours 3`.
+- [ ] **Miniatures** : une image tirée des plans filmés, avec 2 ou 3 mots au plus.

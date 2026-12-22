@@ -6,7 +6,7 @@
 3. Tu n'as pas un problème de motivation
 
 ## Miniature
-Prête : `branding/biofa/miniature-001.png`, « JOUR 3 / ET TU LÂCHES » sur la feuille de carnet.
+À refaire. Texte court : **JOUR 3**.
 
 ## Description
 
