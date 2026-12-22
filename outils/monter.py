@@ -120,6 +120,7 @@ class Scene:
     impact: bool = False
     debut_clip: float = 0.0
     plan: str = ""       # fichier de rushes/ (tes propres plans)
+    cadrage: float = 0.5  # image large dans un Short : point gardé au centre (0 = gauche, 1 = droite)
     compteur: str = ""   # ex. « JOUR 3/30 », badge incrusté en haut à gauche
     t0: float = 0.0
     t1: float = 0.0
@@ -163,6 +164,8 @@ def lire_script(dossier: Path) -> tuple[str, list[Scene], list[Short]]:
                 sc.image = val
             elif cle == "plan":
                 sc.plan = val
+            elif cle == "cadrage":
+                sc.cadrage = min(max(float(val.replace(",", ".")), 0.0), 1.0)
             elif cle == "compteur":
                 sc.compteur = val
             elif cle == "impact":
@@ -215,6 +218,32 @@ def trouver_media(dossier: Path, sc: Scene) -> Path | None:
 
 
 # ---------------------------------------------------------------- audio
+def resserrer_pauses(x: np.ndarray, sr: int, garde: float = 0.42, seuil_db: float = -38.0) -> np.ndarray:
+    """Ramène les pauses trop longues à « garde » secondes (rythme plus serré), sans toucher aux mots."""
+    pas = sr // 100
+    n = len(x) // pas
+    rms = np.sqrt(np.mean(x[:n * pas].reshape(n, pas) ** 2, axis=1) + 1e-12)
+    parle = np.flatnonzero(20 * np.log10(rms) > seuil_db)
+    if not len(parle):
+        return x
+    fondu, morceaux = pas, []
+    rampe = np.linspace(0, 1, fondu, dtype=np.float32)
+    debut = max(parle[0] - 10, 0)
+    bornes = []
+    for a, b in zip(parle[:-1], parle[1:]):
+        if (b - a) / 100 > garde + 0.08:  # on garde plus après le mot (fin douce) qu'avant le suivant
+            bornes.append((debut, a + int(garde * 60)))
+            debut = b - int(garde * 40)
+    bornes.append((debut, min(parle[-1] + 30, n)))
+    for a, b in bornes:
+        m = x[a * pas:b * pas].copy()
+        if len(m) > 2 * fondu:
+            m[:fondu] *= rampe
+            m[-fondu:] *= rampe[::-1]
+        morceaux.append(m)
+    return np.concatenate(morceaux)
+
+
 def preparer_audio(dossier: Path) -> Path:
     sources = [p for p in sorted((dossier / "audio").glob("voix.*")) if "propre" not in p.name]
     if not sources:
@@ -224,11 +253,20 @@ def preparer_audio(dossier: Path) -> Path:
     if sortie.exists() and sortie.stat().st_mtime > src.stat().st_mtime:
         return sortie
     info(f"Nettoyage de la voix ({src.name}) : coupe-bas, débruitage, compression, volume YouTube")
-    filtres = ("silenceremove=start_periods=1:start_threshold=-45dB,"
-               "highpass=f=80,lowpass=f=14000,afftdn=nf=-25,"
-               "acompressor=threshold=-20dB:ratio=3:attack=5:release=80:makeup=2,"
-               "loudnorm=I=-14:TP=-1.5:LRA=9")
-    run(["ffmpeg", "-y", "-i", str(src), "-af", filtres, "-ar", "48000", "-ac", "1", str(sortie)])
+    # niveau d'origine -> gain fixe, pour que les seuils marchent aussi avec une voix enregistrée doucement
+    mesure = subprocess.run(["ffmpeg", "-nostdin", "-hide_banner", "-i", str(src), "-af", "ebur128", "-f", "null", "-"],
+                            capture_output=True, text=True).stderr
+    niveau = re.findall(r"I:\s+(-?[\d.]+) LUFS", mesure)
+    gain = min(max(-20 - float(niveau[-1]), -20), 30) if niveau else 0
+    sr = 48000
+    brut = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", str(src), "-af",
+                           f"highpass=f=80,volume={gain:.1f}dB,alimiter=limit=0.95:level=0",
+                           "-f", "f32le", "-ac", "1", "-ar", str(sr), "-"], capture_output=True, check=True).stdout
+    serre = resserrer_pauses(np.frombuffer(brut, dtype=np.float32), sr)
+    filtres = ("afftdn=nr=6:nf=-50,acompressor=threshold=-20dB:ratio=2.2:attack=12:release=120:makeup=1.5,"
+               "loudnorm=I=-12.5:TP=-1.5:LRA=7,alimiter=limit=0.9:level=0")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-",
+                    "-af", filtres, "-ar", str(sr), "-ac", "1", str(sortie)], input=serre.tobytes(), check=True)
     return sortie
 
 
@@ -366,26 +404,14 @@ def carte_provisoire(sc: Scene, W: int, H: int) -> Image.Image:
     return img
 
 
-def couvrir(img: Image.Image, W: int, H: int, marge: float) -> Image.Image:
-    """Redimensionne pour couvrir W*marge x H*marge. Pour une image paysage en vertical,
-    on garde l'image entière au centre sur un fond flouté (plus joli qu'un recadrage brutal)."""
+def couvrir(img: Image.Image, W: int, H: int, marge: float, cadrage: float = 0.5) -> Image.Image:
+    """Redimensionne pour remplir W*marge x H*marge, en gardant le point « cadrage » le plus au centre possible."""
     img = img.convert("RGB")
     Wm, Hm = int(W * marge), int(H * marge)
-    ratio_img, ratio_cible = img.width / img.height, W / H
-    if ratio_img > ratio_cible * 1.6:  # ex. image 16:9 dans un short 9:16
-        fond = img.resize((int(Hm * ratio_img), Hm), Image.LANCZOS)
-        x = (fond.width - Wm) // 2
-        fond = fond.crop((x, 0, x + Wm, Hm)).filter(ImageFilter.GaussianBlur(28))
-        fond = Image.eval(fond, lambda v: int(v * 0.45))
-        h = Wm  # image recadrée en carré : remplit mieux l'écran du téléphone
-        avant = img.resize((int(h * ratio_img), h), Image.LANCZOS)
-        x = (avant.width - Wm) // 2
-        avant = avant.crop((max(0, x), 0, max(0, x) + Wm, h))
-        fond.paste(avant, (0, (Hm - h) // 2))
-        return fond
     s = max(Wm / img.width, Hm / img.height)
     img = img.resize((math.ceil(img.width * s), math.ceil(img.height * s)), Image.LANCZOS)
-    x, y = (img.width - Wm) // 2, (img.height - Hm) // 2
+    x = int(min(max(img.width * cadrage - Wm / 2, 0), img.width - Wm))
+    y = (img.height - Hm) // 2
     return img.crop((x, y, x + Wm, y + Hm))
 
 
@@ -433,7 +459,7 @@ def rendre_scene(args: tuple) -> Path:
 
     marge = 1.18
     source = ImageOps.exif_transpose(Image.open(media)) if media else carte_provisoire(sc, W, H)
-    base = couvrir(source, W, H, marge)
+    base = couvrir(source, W, H, marge, sc.cadrage)
     Wb, Hb = base.size
     rng = random.Random(sc.n * 7)
     proc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
@@ -638,9 +664,8 @@ def assembler(muette: Path, voix: Path, scenes: list[Scene], ass: Path, sortie: 
         idx += 1
     else:
         graphe[-1] = graphe[-1].replace("[voix]", "[voixd]")
-    # whoosh à chaque changement de partie, impact sur les scènes marquées
-    evenements = [(sc.t0 - debut_audio, "impact" if sc.impact else "whoosh")
-                  for k, sc in enumerate(scenes) if sc.impact or (k > 0 and k % 6 == 0)]
+    # bruitage seulement sur les scènes marquées « > impact: oui »
+    evenements = [(sc.t0 - debut_audio, "impact") for sc in scenes if sc.impact]
     for t, nom in evenements:
         if t < 0:
             continue
