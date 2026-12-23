@@ -121,6 +121,7 @@ class Scene:
     debut_clip: float = 0.0
     plan: str = ""       # fichier de rushes/ (tes propres plans)
     cadrage: float = 0.5  # image large dans un Short : point gardé au centre (0 = gauche, 1 = droite)
+    fort: str = ""       # Shorts manga : mots à mettre en gros (« envie, avances »)
     compteur: str = ""   # ex. « JOUR 3/30 », badge incrusté en haut à gauche
     t0: float = 0.0
     t1: float = 0.0
@@ -166,6 +167,8 @@ def lire_script(dossier: Path) -> tuple[str, list[Scene], list[Short]]:
                 sc.plan = val
             elif cle == "cadrage":
                 sc.cadrage = min(max(float(val.replace(",", ".")), 0.0), 1.0)
+            elif cle == "fort":
+                sc.fort = val
             elif cle == "compteur":
                 sc.compteur = val
             elif cle == "impact":
@@ -263,7 +266,10 @@ def preparer_audio(dossier: Path) -> Path:
                            f"highpass=f=80,volume={gain:.1f}dB,alimiter=limit=0.95:level=0",
                            "-f", "f32le", "-ac", "1", "-ar", str(sr), "-"], capture_output=True, check=True).stdout
     serre = resserrer_pauses(np.frombuffer(brut, dtype=np.float32), sr)
-    filtres = ("afftdn=nr=6:nf=-50,acompressor=threshold=-20dB:ratio=2.2:attack=12:release=120:makeup=1.5,"
+    filtres = ("afftdn=nr=6:nf=-50,"
+               # voix : un peu de grave (chaleur), moins de « boîte », plus de présence, sifflantes adoucies
+               "equalizer=f=130:t=q:w=1:g=2.5,equalizer=f=380:t=q:w=1.2:g=-2.5,equalizer=f=3500:t=q:w=1:g=2.5,deesser=i=0.3,"
+               "acompressor=threshold=-20dB:ratio=2.2:attack=12:release=120:makeup=1.5,"
                "loudnorm=I=-12.5:TP=-1.5:LRA=7,alimiter=limit=0.9:level=0")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-",
                     "-af", filtres, "-ar", str(sr), "-ac", "1", str(sortie)], input=serre.tobytes(), check=True)
@@ -647,7 +653,8 @@ def musique_de_fond(dossier: Path) -> Path | None:
 # ---------------------------------------------------------------- assemblage
 def assembler(muette: Path, voix: Path, scenes: list[Scene], ass: Path, sortie: Path,
               musique: Path | None, debut_audio: float = 0.0, duree: float | None = None,
-              badges: list[tuple[Path, float, float]] | None = None, fmt: str = "long") -> None:
+              badges: list[tuple[Path, float, float]] | None = None, fmt: str = "long",
+              bruits: list[tuple[float, str, float]] | None = None) -> None:
     sfx = sfx_par_defaut()
     entrees = ["-i", str(muette), "-ss", f"{debut_audio:.3f}"]
     if duree:
@@ -665,12 +672,12 @@ def assembler(muette: Path, voix: Path, scenes: list[Scene], ass: Path, sortie: 
     else:
         graphe[-1] = graphe[-1].replace("[voix]", "[voixd]")
     # bruitage seulement sur les scènes marquées « > impact: oui »
-    evenements = [(sc.t0 - debut_audio, "impact") for sc in scenes if sc.impact]
-    for t, nom in evenements:
+    if bruits is None:
+        bruits = [(sc.t0 - (0 if fmt == "short" else debut_audio), "impact", 0.55) for sc in scenes if sc.impact]
+    for t, nom, vol in bruits:
         if t < 0:
             continue
         entrees += ["-i", str(sfx[nom])]
-        vol = 0.55 if nom == "impact" else 0.25
         ms = int(max(t - (0.35 if nom == "whoosh" else 0), 0) * 1000)
         graphe.append(f"[{idx}:a]aformat=channel_layouts=stereo,volume={vol},adelay={ms}|{ms}[s{idx}]")
         mix.append(f"[s{idx}]")
@@ -782,12 +789,18 @@ def cmd_shorts(dossier: Path, prep=None) -> None:
         decal[0].t0 = 0.0
         if fin - debut > 180:
             info(f"⚠ Short {k} dure {fin - debut:.0f}s : YouTube limite les Shorts à 3 min (idéal : moins de 60 s)")
-        muette = rendre_plans(dossier, decal, "short", rendu / f"_travail_short{k}")
+        travail, bruits = rendu / f"_travail_short{k}", None
         ass = rendu / f"sous_titres_short{k}.ass"
-        ecrire_sous_titres(decal, "short", ass)
+        if any((dossier / "manga").glob("*.jpg")):
+            import manga
+            muette, bruits = manga.rendre_tout(dossier, decal, travail)
+            manga.sous_titres(decal, ass)
+        else:
+            muette = rendre_plans(dossier, decal, "short", travail)
+            ecrire_sous_titres(decal, "short", ass)
         sortie = rendu / f"short_{k:02d}.mp4"
         assembler(muette, voix, decal, ass, sortie, musique_de_fond(dossier), debut, fin - debut,
-                  badges=badges_pour(decal, "short", rendu / f"_travail_short{k}"), fmt="short")
+                  badges=badges_pour(decal, "short", rendu / f"_travail_short{k}"), fmt="short", bruits=bruits)
         planche_controle(sortie, decal, rendu / f"controle_short{k}.jpg")
         shutil.rmtree(rendu / f"_travail_short{k}", ignore_errors=True)
         print(f"✅ Short {k} « {sh.titre} » : {sortie}  ({duree_media(sortie):.0f}s)")

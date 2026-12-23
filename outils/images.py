@@ -29,16 +29,18 @@ STYLE = ("anime key visual, 2D cel shaded japanese animation style, cinematic co
          "dramatic lighting, dark moody colors with warm golden highlights, emotional atmosphere, "
          "highly detailed background, no text, no watermark")
 ATTENTE_GRATUIT = 46
+STYLE_MANGA = ("black and white manga panel, japanese shonen manga ink drawing, bold clean line art, heavy black shadows, "
+               "white background areas, screentone, high contrast, monochrome, no text, no speech bubble")
 
 
-def generer(prompt: str, seed: int, cle: str | None) -> Image.Image:
+def generer(prompt: str, seed: int, cle: str | None, taille=(1280, 720)) -> Image.Image:
     q = urllib.parse.quote(prompt)
-    params = {"width": 1280, "height": 720, "nologo": "true", "seed": seed}
+    params = {"width": taille[0], "height": taille[1], "nologo": "true", "seed": seed}
     if cle:
         params["model"] = "flux"
     url = f"https://image.pollinations.ai/prompt/{q}?{urllib.parse.urlencode(params)}"
     req = urllib.request.Request(url, headers={"Authorization": f"Bearer {cle}"} if cle else {})
-    for essai in range(12):
+    for essai in range(40):
         try:
             with urllib.request.urlopen(req, timeout=180) as r:
                 img = Image.open(io.BytesIO(r.read())).convert("RGB")
@@ -48,7 +50,7 @@ def generer(prompt: str, seed: int, cle: str | None) -> Image.Image:
         except urllib.error.HTTPError as e:
             # limite gratuite partagée par réseau : le service indique le délai exact (« Retry after 19s »)
             m = re.search(r"Retry after (\d+)s", e.read().decode("utf-8", "replace"))
-            attente = int(m[1]) + 1 if m else 50 if e.code in (402, 429) else 15 * (essai + 1)
+            attente = max(int(m[1]), 1) if m else 50 if e.code in (402, 429) else 15 * (essai + 1)
             print(f"   ↻ HTTP {e.code}, nouvel essai dans {attente}s", flush=True)
             time.sleep(attente)
         except Exception as e:  # réseau
@@ -57,15 +59,39 @@ def generer(prompt: str, seed: int, cle: str | None) -> Image.Image:
     raise RuntimeError("génération impossible")
 
 
+def manga(dossier: Path, prompts: dict, a, cle: str | None) -> None:
+    """Shorts : images verticales noir et blanc dans manga/. Clés de prompts.json : "3", puis "3b", "3c"
+    pour les images suivantes de la même phrase."""
+    sortie = dossier / "manga"
+    sortie.mkdir(exist_ok=True)
+    choix = set(a.scenes.split(",")) if a.scenes else None
+    for cle_p, desc in prompts.items():
+        m = re.fullmatch(r"(\d+)([a-z]?)", cle_p)
+        f = sortie / f"{int(m[1]):02d}{m[2]}.jpg"
+        if (choix and cle_p not in choix) or (f.exists() and not a.refaire):
+            continue
+        try:
+            img = generer(f"{STYLE_MANGA}. {desc}", a.graine + int(m[1]) * 7 + ord(m[2] or "a"), cle, (720, 1280))
+        except RuntimeError:
+            print(f"✗ {f.name} : échec, on passe", flush=True)
+            continue
+        img.convert("L").save(f, quality=93)
+        print(f"✓ {f.name}", flush=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("dossier")
     ap.add_argument("--scenes", help="numéros séparés par des virgules")
     ap.add_argument("--refaire", action="store_true", help="remplace les images existantes")
+    ap.add_argument("--manga", action="store_true", help="Shorts : images manga verticales, dans manga/")
     ap.add_argument("--graine", type=int, default=1000)
     a = ap.parse_args()
     dossier = Path(a.dossier).resolve()
     _, scenes, _ = lire_script(dossier)
+    if a.manga:
+        manga(dossier, __import__("json").loads((dossier / "prompts.json").read_text()), a, os.environ.get("POLLINATIONS_KEY"))
+        return
     choix = {int(x) for x in a.scenes.split(",")} if a.scenes else None
     cle = os.environ.get("POLLINATIONS_KEY")
     fichier = dossier / "prompts.json"  # descriptions en anglais (meilleur résultat)
