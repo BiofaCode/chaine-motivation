@@ -25,8 +25,8 @@ CLIPS, FIXES = (".mp4", ".mov", ".webm", ".mkv", ".m4v"), (".jpg", ".jpeg", ".pn
 
 
 def images_de(dossier: Path, n: int) -> list[Path]:
-    """Visuels de la phrase n : tes extraits (extraits/05.mp4, 05b.png…) passent avant les images générées (manga/)."""
-    for nom in ("extraits", "manga"):
+    """Visuels de la phrase n : tes extraits (extraits/05.mp4, 05b.png…) passent avant les vraies planches libres (planches/), puis les images générées (manga/)."""
+    for nom in ("extraits", "planches", "manga"):
         fs = [f for f in sorted((dossier / nom).glob("*")) if re.fullmatch(rf"0*{n}[a-z]?", f.stem.lower())
               and f.suffix.lower() in CLIPS + FIXES]
         if fs:
@@ -41,7 +41,7 @@ def source(p: dict, seulement: int | None = None):
         im = Image.open(f).convert("L")
         if f.parent.name == "manga":  # faux bords de page dessinés par l'IA
             im = im.crop((int(im.width * .045), int(im.height * .035), int(im.width * .955), int(im.height * .985)))
-        base = encrer(im, p["zoom"], p["cx"], p["cy"])
+        base = encrer(im, p["zoom"], p["cx"], p["cy"], dessin=f.parent.name == "planches")
         return lambda i: base
     h = 1280
     l, ht = (int(x) for x in subprocess.run(
@@ -61,7 +61,7 @@ def source(p: dict, seulement: int | None = None):
     return lambda i: encrer(Image.fromarray(vues[min(i, n - 1) if seulement is None else 0]), p["zoom"], p["cx"], p["cy"])
 
 
-def encrer(im: Image.Image, zoom: float = 1.0, cx: float = 0.5, cy: float = 0.42) -> Image.Image:
+def encrer(im: Image.Image, zoom: float = 1.0, cx: float = 0.5, cy: float = 0.42, dessin: bool = False) -> Image.Image:
     """Agrandit puis durcit l'image : noirs pleins, blancs purs, bords nets, trame fine dans les gris."""
     bw, bh = int(W * MARGE), int(H * MARGE)
     s = max(bw / im.width, bh / im.height) * zoom
@@ -70,6 +70,9 @@ def encrer(im: Image.Image, zoom: float = 1.0, cx: float = 0.5, cy: float = 0.42
     y = int(min(max(im.height * cy - bh / 2, 0), im.height - bh)) if zoom > 1 else (im.height - bh) // 2
     im = im.crop((x, y, x + bw, y + bh)).filter(ImageFilter.UnsharpMask(5, 130, 2))
     a = np.asarray(im, np.float32) / 255
+    if dessin:  # vraie planche : déjà encrée et tramée, on renforce juste un peu le contraste
+        a = np.clip((a - 0.05) / 0.88, 0, 1)
+        return Image.fromarray((a * 255).astype(np.uint8))
     a = np.clip((a - 0.08) / 0.75, 0, 1)
     moy = float(a.mean())
     if moy < 0.46:  # image trop bouchée : on remonte les gris sans toucher aux noirs
@@ -245,7 +248,7 @@ def _t(t: float) -> str:
     return f"{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:05.2f}"
 
 
-def sous_titres(scenes, sortie: Path) -> None:
+def sous_titres(scenes, sortie: Path, credit: str = "") -> None:
     """Les mots claquent un par un ; les mots forts passent seuls sur leur ligne, en gros et en rouge."""
     def norm(m):
         return re.sub(r"[^\w'-]", "", m.lower().replace("’", "'")).strip("'-")
@@ -305,4 +308,8 @@ def sous_titres(scenes, sortie: Path) -> None:
                         sep = "" if j == 0 else r"\N" if fort else " "
                         txt += sep + "{" + tags + "}" + propre
                     ev.append(f"Dialogue: {couche},{_t(t0)},{_t(t1)},{st},,0,0,0,,{{\\pos({W // 2},{y})\\frz{angle}}}{txt}")
+    if credit:  # mention obligatoire des planches, pendant toute la dernière phrase
+        for couche, st, bord in ((2, "Fond", 14), (3, "Mot", 0)):
+            ev.append(f"Dialogue: {couche},{_t(scenes[-1].t0)},{_t(scenes[-1].t1)},{st},,0,0,0,,"
+                      f"{{\\pos({W // 2},270)\\fnMontserrat\\b1\\fs40\\bord{bord}}}Planches :\\N{credit}")
     sortie.write_text(tete + "\n".join(ev) + "\n", encoding="utf-8")

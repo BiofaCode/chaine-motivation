@@ -695,7 +695,7 @@ def assembler(muette: Path, voix: Path, scenes: list[Scene], ass: Path, sortie: 
         idx += 1
     graphe.append(f"{flux}ass='{ass.as_posix()}':fontsdir='{POLICES.as_posix()}'[v]")
     run(["ffmpeg", "-y", *entrees, "-filter_complex", ";".join(graphe), "-map", "[v]", "-map", "[a]",
-         "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
+         "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-maxrate", "10M", "-bufsize", "20M", "-pix_fmt", "yuv420p",
          "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(sortie)])
 
 
@@ -793,10 +793,11 @@ def cmd_shorts(dossier: Path, prep=None) -> None:
             info(f"⚠ Short {k} dure {fin - debut:.0f}s : YouTube limite les Shorts à 3 min (idéal : moins de 60 s)")
         travail, bruits = rendu / f"_travail_short{k}", None
         ass = rendu / f"sous_titres_short{k}.ass"
-        if any((dossier / d).glob("[0-9]*") for d in ("manga", "extraits")):
+        if any((dossier / d).glob("[0-9]*") for d in ("manga", "planches", "extraits")):
             import manga
             muette, bruits = manga.rendre_tout(dossier, decal, travail)
-            manga.sous_titres(decal, ass)
+            credit = dossier / "planches" / "credit.txt"
+            manga.sous_titres(decal, ass, credit.read_text(encoding="utf-8").strip() if credit.exists() else "")
         else:
             muette = rendre_plans(dossier, decal, "short", travail)
             ecrire_sous_titres(decal, "short", ass)

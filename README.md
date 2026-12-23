@@ -49,7 +49,7 @@ Résultats dans `videos/NNN-sujet/rendu/` :
 - **Tes plans perso** (`rushes/`, appelés avec `> plan:`) : vidéos iPhone/Android (HEVC, HDR, rotation), photos JPG/HEIC. Un plan vertical dans la vidéo 16:9 (ou horizontal dans un Short) est posé net au centre sur un fond flouté ; léger glissement de caméra.
 - **Compteur** : `compteur: JOUR 1/30` en tête du script incruste un badge « JOUR X/30 » avec barre de progression.
 - **Sous-titres** : blancs et simples, quelques mots à la fois, sans effet.
-- **Shorts** : style manga noir et blanc (`outils/manga.py`) dès que `manga/` contient des images : `python3 outils/images.py videos/X --manga` puis `python3 outils/monter.py shorts videos/X`. Tes extraits (clips ou pages) vont dans `extraits/` et remplacent l'image de la même phrase : `05.mp4`, `05b.png`. Sans ce dossier, plans filmés en plein écran.
+- **Shorts** : style manga noir et blanc (`outils/manga.py`) dès que `manga/` contient des images : `python3 outils/images.py videos/X --manga` puis `python3 outils/monter.py shorts videos/X`. De vraies planches libres de droits se découpent avec `outils/planches.py` (dossier `planches/`, prioritaire sur `manga/`). Tes extraits (clips ou pages) vont dans `extraits/` et remplacent l'image de la même phrase : `05.mp4`, `05b.png`. Sans ce dossier, plans filmés en plein écran.
 - **Son** : musique de fond baissée automatiquement quand tu parles, whoosh et impacts.
 - **Image manquante** : une carte provisoire avec la description du visuel, pour voir le rythme avant d'avoir toutes les images.
 
