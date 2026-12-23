@@ -44,3 +44,4 @@ short: 1-12 | La discipline bat la motivation
 - Je documente ma discipline sur cette chaîne. Alors abonne-toi.
 > visuel: PERSO: ton ombre au sol pendant que tu marches
 > fort: abonne-toi
+> cadrage: 0.5 0.75

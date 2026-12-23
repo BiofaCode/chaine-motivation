@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import io
 import os
+import random
 import re
 import sys
 import time
@@ -29,8 +30,8 @@ STYLE = ("anime key visual, 2D cel shaded japanese animation style, cinematic co
          "dramatic lighting, dark moody colors with warm golden highlights, emotional atmosphere, "
          "highly detailed background, no text, no watermark")
 ATTENTE_GRATUIT = 46
-STYLE_MANGA = ("black and white manga panel, japanese shonen manga ink drawing, bold clean line art, heavy black shadows, "
-               "white background areas, screentone, high contrast, monochrome, no text, no speech bubble")
+STYLE_MANGA = ("black and white manga illustration, full frame, japanese shonen manga, bold clean ink line art, heavy black shadows, "
+               "screentone, high contrast, monochrome, no border, no text")
 
 
 def generer(prompt: str, seed: int, cle: str | None, taille=(1280, 720)) -> Image.Image:
@@ -50,7 +51,7 @@ def generer(prompt: str, seed: int, cle: str | None, taille=(1280, 720)) -> Imag
         except urllib.error.HTTPError as e:
             # limite gratuite partagée par réseau : le service indique le délai exact (« Retry after 19s »)
             m = re.search(r"Retry after (\d+)s", e.read().decode("utf-8", "replace"))
-            attente = max(int(m[1]), 1) if m else 50 if e.code in (402, 429) else 15 * (essai + 1)
+            attente = max(int(m[1]), 1) + random.choice((0, 0.3, 0.7, 2)) if m else 50 if e.code in (402, 429) else 15 * (essai + 1)
             print(f"   ↻ HTTP {e.code}, nouvel essai dans {attente}s", flush=True)
             time.sleep(attente)
         except Exception as e:  # réseau

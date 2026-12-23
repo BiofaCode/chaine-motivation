@@ -28,6 +28,7 @@ def images_de(dossier: Path, n: int) -> list[Path]:
 def encrer(f: Path, zoom: float = 1.0, cx: float = 0.5, cy: float = 0.42) -> Image.Image:
     """Agrandit puis durcit l'image : noirs pleins, blancs purs, bords nets, trame fine dans les gris."""
     im = Image.open(f).convert("L")
+    im = im.crop((int(im.width * .045), int(im.height * .035), int(im.width * .955), int(im.height * .985)))  # faux bords
     bw, bh = int(W * MARGE), int(H * MARGE)
     s = max(bw / im.width, bh / im.height) * zoom
     im = im.resize((math.ceil(im.width * s), math.ceil(im.height * s)), Image.LANCZOS)
@@ -35,7 +36,10 @@ def encrer(f: Path, zoom: float = 1.0, cx: float = 0.5, cy: float = 0.42) -> Ima
     y = int(min(max(im.height * cy - bh / 2, 0), im.height - bh)) if zoom > 1 else (im.height - bh) // 2
     im = im.crop((x, y, x + bw, y + bh)).filter(ImageFilter.UnsharpMask(5, 130, 2))
     a = np.asarray(im, np.float32) / 255
-    a = np.clip((a - 0.13) / 0.72, 0, 1)
+    a = np.clip((a - 0.08) / 0.75, 0, 1)
+    moy = float(a.mean())
+    if moy < 0.46:  # image trop bouchée : on remonte les gris sans toucher aux noirs
+        a = a ** max(0.55, math.log(0.46) / math.log(max(moy, 0.05)))
     a = a * a * (3 - 2 * a)
     yy, xx = np.mgrid[0:bh, 0:bw].astype(np.float32)
     k = math.pi / 9 / math.sqrt(2)
@@ -71,7 +75,7 @@ def plans(dossier: Path, scenes) -> list[dict]:
                 entree = "flash" if sc.impact else sens[k % len(sens)]
             else:
                 entree = "case" if sc.effet == "case" and z == 1 else "coupe" if z > 1 else "punch"
-            sortie.append(dict(t0=t, t1=fin, img=str(f), zoom=z, entree=entree, cx=sc.cadrage, n=k,
+            sortie.append(dict(t0=t, t1=fin, img=str(f), zoom=z, entree=entree, cx=sc.cadrage, cy=sc.cadrage_y, n=k,
                                impact=sc.impact and j == 0))
             k += 1
     return sortie
@@ -133,11 +137,11 @@ def bord(im: Image.Image, poly, dessous: Image.Image) -> Image.Image:
 
 def rendre(args) -> Path:
     p, avant, sortie = args
-    base = encrer(Path(p["img"]), p["zoom"], p["cx"])
+    base = encrer(Path(p["img"]), p["zoom"], p["cx"], p["cy"])
     prec = None
     if avant and p["entree"] in ("gauche", "droite", "haut", "case"):
         nb = max(2, round((avant["t1"] - avant["t0"]) * FPS))
-        prec = vue(avant, encrer(Path(avant["img"]), avant["zoom"], avant["cx"]), nb - 1, nb)
+        prec = vue(avant, encrer(Path(avant["img"]), avant["zoom"], avant["cx"], avant["cy"]), nb - 1, nb)
     n = p["images"]
     proc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "gray", "-s", f"{W}x{H}",
                              "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "15",
@@ -152,7 +156,10 @@ def rendre(args) -> Path:
         if prec is not None:
             e = max(0.0, 1 - i / 6) ** 3  # 1 -> 0 en 6 images
             if p["entree"] == "case":
-                y = H * 0.50 + H * 0.55 * e
+                y = H * 0.33 + H * 0.72 * e
+                bas = Image.new("L", (W, H), 255)  # le visage descend au milieu de la case
+                bas.paste(im, (0, int(H * 0.15 + H * 0.72 * e)))
+                im = bas
                 poly = [(-60, y + 130), (W + 60, y - 130), (W + 60, H + 60), (-60, H + 60)]
                 haut = cadrer(prec.resize((int(W * 1.1), int(H * 1.1))), 0.93 + 0.04 * i / n)
                 im = bord(im, poly, haut)
@@ -239,7 +246,7 @@ def sous_titres(scenes, sortie: Path) -> None:
             fin = min(fin, g[-1][2] + 0.7)
             normal = echelle(" ".join(x[0] for x in g if norm(x[0]) not in forts) or "x", 142)
             angle = [2.5, -2, 1.5, -3][g_n % 4]
-            y = 1290 + [0, -30, 20][g_n % 3]
+            y = 1375 + [0, -30, 20][g_n % 3]
             g_n += 1
             for i, (_, t0, _) in enumerate(g):
                 t1 = g[i + 1][1] if i + 1 < len(g) else fin

@@ -121,6 +121,7 @@ class Scene:
     debut_clip: float = 0.0
     plan: str = ""       # fichier de rushes/ (tes propres plans)
     cadrage: float = 0.5  # image large dans un Short : point gardé au centre (0 = gauche, 1 = droite)
+    cadrage_y: float = 0.42  # Shorts manga : hauteur gardée au centre quand on resserre
     fort: str = ""       # Shorts manga : mots à mettre en gros (« envie, avances »)
     compteur: str = ""   # ex. « JOUR 3/30 », badge incrusté en haut à gauche
     t0: float = 0.0
@@ -166,7 +167,8 @@ def lire_script(dossier: Path) -> tuple[str, list[Scene], list[Short]]:
             elif cle == "plan":
                 sc.plan = val
             elif cle == "cadrage":
-                sc.cadrage = min(max(float(val.replace(",", ".")), 0.0), 1.0)
+                v = [min(max(float(x), 0.0), 1.0) for x in val.split()]  # « 0.6 » ou « 0.6 0.75 » (horizontal, vertical)
+                sc.cadrage, sc.cadrage_y = v[0], v[1] if len(v) > 1 else sc.cadrage_y
             elif cle == "fort":
                 sc.fort = val
             elif cle == "compteur":
@@ -179,7 +181,7 @@ def lire_script(dossier: Path) -> tuple[str, list[Scene], list[Short]]:
         raise SystemExit("Aucune scène trouvée : les phrases à lire doivent commencer par '- '.")
     courant = compteur_tete  # un « > compteur: » vaut pour sa scène et les suivantes
     for sc in scenes:
-        if sc.effet not in EFFETS:
+        if sc.effet not in EFFETS and sc.effet != "case":  # « case » : montage manga
             sc.effet = random.Random(sc.n).choice(EFFETS[:6])
         if sc.compteur:
             courant = "" if sc.compteur.lower() in ("non", "aucun", "off") else sc.compteur
