@@ -793,7 +793,7 @@ def cmd_shorts(dossier: Path, prep=None) -> None:
             info(f"⚠ Short {k} dure {fin - debut:.0f}s : YouTube limite les Shorts à 3 min (idéal : moins de 60 s)")
         travail, bruits = rendu / f"_travail_short{k}", None
         ass = rendu / f"sous_titres_short{k}.ass"
-        if any((dossier / "manga").glob("*.jpg")):
+        if any((dossier / d).glob("[0-9]*") for d in ("manga", "extraits")):
             import manga
             muette, bruits = manga.rendre_tout(dossier, decal, travail)
             manga.sous_titres(decal, ass)

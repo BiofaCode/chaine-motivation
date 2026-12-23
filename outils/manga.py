@@ -21,14 +21,48 @@ W, H, FPS = 1080, 1920, 30
 MARGE = 1.16  # réserve autour du cadre pour les mouvements
 
 
+CLIPS, FIXES = (".mp4", ".mov", ".webm", ".mkv", ".m4v"), (".jpg", ".jpeg", ".png", ".webp")
+
+
 def images_de(dossier: Path, n: int) -> list[Path]:
-    return sorted((dossier / "manga").glob(f"{n:02d}*.jpg"))
+    """Visuels de la phrase n : tes extraits (extraits/05.mp4, 05b.png…) passent avant les images générées (manga/)."""
+    for nom in ("extraits", "manga"):
+        fs = [f for f in sorted((dossier / nom).glob("*")) if re.fullmatch(rf"0*{n}[a-z]?", f.stem.lower())
+              and f.suffix.lower() in CLIPS + FIXES]
+        if fs:
+            return fs
+    return []
 
 
-def encrer(f: Path, zoom: float = 1.0, cx: float = 0.5, cy: float = 0.42) -> Image.Image:
+def source(p: dict, seulement: int | None = None):
+    """Fonction i -> image du plan (fixe, ou image i d'un clip ; la dernière reste affichée si le clip est trop court)."""
+    f = Path(p["img"])
+    if f.suffix.lower() in FIXES:
+        im = Image.open(f).convert("L")
+        if f.parent.name == "manga":  # faux bords de page dessinés par l'IA
+            im = im.crop((int(im.width * .045), int(im.height * .035), int(im.width * .955), int(im.height * .985)))
+        base = encrer(im, p["zoom"], p["cx"], p["cy"])
+        return lambda i: base
+    h = 1280
+    l, ht = (int(x) for x in subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0:s=x",
+         str(f)], capture_output=True, text=True, check=True).stdout.strip().split("x")[:2])
+    w = round(h * l / ht / 2) * 2
+    debut, nb = p["debut"], p["images"]
+    if seulement is not None:
+        debut, nb = debut + seulement / FPS, 1
+    brut = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-ss", f"{debut:.3f}", "-i", str(f), "-vf",
+                           f"fps={FPS},scale={w}:{h},format=gray", "-frames:v", str(nb), "-f", "rawvideo", "-"],
+                          capture_output=True, check=True).stdout
+    n = len(brut) // (w * h)
+    if not n:
+        raise SystemExit(f"Extrait trop court ou illisible : {f.name} (il faut une image à {debut:.1f} s)")
+    vues = np.frombuffer(brut[:n * w * h], np.uint8).reshape(n, h, w)
+    return lambda i: encrer(Image.fromarray(vues[min(i, n - 1) if seulement is None else 0]), p["zoom"], p["cx"], p["cy"])
+
+
+def encrer(im: Image.Image, zoom: float = 1.0, cx: float = 0.5, cy: float = 0.42) -> Image.Image:
     """Agrandit puis durcit l'image : noirs pleins, blancs purs, bords nets, trame fine dans les gris."""
-    im = Image.open(f).convert("L")
-    im = im.crop((int(im.width * .045), int(im.height * .035), int(im.width * .955), int(im.height * .985)))  # faux bords
     bw, bh = int(W * MARGE), int(H * MARGE)
     s = max(bw / im.width, bh / im.height) * zoom
     im = im.resize((math.ceil(im.width * s), math.ceil(im.height * s)), Image.LANCZOS)
@@ -76,7 +110,8 @@ def plans(dossier: Path, scenes) -> list[dict]:
             else:
                 entree = "case" if sc.effet == "case" and z == 1 else "coupe" if z > 1 else "punch"
             sortie.append(dict(t0=t, t1=fin, img=str(f), zoom=z, entree=entree, cx=sc.cadrage, cy=sc.cadrage_y, n=k,
-                               impact=sc.impact and j == 0))
+                               impact=sc.impact and j == 0,
+                               debut=sc.debut_clip + t - sc.t0))
             k += 1
     return sortie
 
@@ -137,17 +172,17 @@ def bord(im: Image.Image, poly, dessous: Image.Image) -> Image.Image:
 
 def rendre(args) -> Path:
     p, avant, sortie = args
-    base = encrer(Path(p["img"]), p["zoom"], p["cx"], p["cy"])
+    lire = source(p)
     prec = None
     if avant and p["entree"] in ("gauche", "droite", "haut", "case"):
-        nb = max(2, round((avant["t1"] - avant["t0"]) * FPS))
-        prec = vue(avant, encrer(Path(avant["img"]), avant["zoom"], avant["cx"], avant["cy"]), nb - 1, nb)
+        nb = avant["images"]
+        prec = vue(avant, source(avant, nb - 1)(0), nb - 1, nb)
     n = p["images"]
     proc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "gray", "-s", f"{W}x{H}",
                              "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "15",
                              "-pix_fmt", "yuv420p", str(sortie)], stdin=subprocess.PIPE)
     for i in range(n):
-        im = vue(p, base, i, n)
+        im = vue(p, lire(i), i, n)
         if p["impact"] and i < 16:
             enc, m = vitesse(p["n"] * 50 + i // 2)  # nouveau tirage toutes les 2 images : ça « vibre »
             im.paste(enc, (0, 0), m)
