@@ -7,7 +7,7 @@ Tu ne seras jamais prêt #shorts
 
 **Description**
 ```
-Tu attends d'être prêt ? Ça n'arrive pas avant. Ça arrive pendant.
+Tu attends d'être prêt pour commencer ? C'est l'inverse.
 
 Je documente ma discipline sur cette chaîne : travail, école, projets, sport.
 

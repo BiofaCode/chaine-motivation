@@ -7,7 +7,7 @@ Ton téléphone te vole tes matins #shorts
 
 **Description**
 ```
-Une seule règle : pas de téléphone pendant les trente premières minutes.
+Essaie un seul truc demain : trente minutes sans téléphone.
 
 Je documente ma discipline sur cette chaîne : travail, école, projets, sport.
 

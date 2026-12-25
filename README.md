@@ -32,6 +32,7 @@ pip install -r requirements.txt          # une seule fois (ffmpeg doit être ins
 python3 outils/monter.py etat                            # où en est chaque vidéo, et la suite
 python3 outils/monter.py nouvelle 002-mon-sujet          # crée le dossier d'une vidéo
 python3 outils/monter.py lecture videos/002-mon-sujet    # texte à lire + liste des visuels
+python3 outils/extraits.py voir video-en-vrac.mp4         # planche numérotée des plans, à découper ensuite avec « coupe »
 python3 outils/rushes.py videos/002-mon-sujet            # inventaire de tes plans perso (rushes/)
 python3 outils/images.py videos/002-mon-sujet            # génère les images manquantes (gratuit)
 python3 outils/monter.py brouillon videos/s02-mon-short  # Short sans voix, pour juger images et rythme

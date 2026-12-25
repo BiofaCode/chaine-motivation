@@ -21,7 +21,7 @@ Le plus rapide : enregistrer **3 ou 4 Shorts d'affilée**, une fois par semaine.
 Tout se passe dans la conversation. Tu déposes le fichier et tu écris une phrase.
 
 - **Ta voix** : un fichier par Short, avec le numéro dans ton message (« voix du Short 2 »). Si tu te trompes, répète la phrase et dis-le.
-- **Un extrait** : un fichier nommé avec le numéro de la phrase (`07.mp4`). Un passage plus long marche aussi : précise la seconde de départ.
+- **Des extraits** : envoie une vidéo en vrac, même de plusieurs minutes, sans rien couper ni renommer. Claude repère les plans, choisit et découpe (`outils/extraits.py`).
 - **Une musique** : un MP3 de la bibliothèque audio de YouTube Studio. Elle sert ensuite à toutes les vidéos et baisse toute seule quand tu parles.
 - **Une correction** : la seconde et ce qui ne va pas (« à 12 s, l'image ne colle pas »).
 

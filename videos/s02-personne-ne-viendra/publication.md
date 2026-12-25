@@ -7,7 +7,7 @@ Personne ne viendra te sauver #shorts
 
 **Description**
 ```
-Personne ne viendra te sauver. Et c'est une bonne nouvelle.
+Personne ne viendra te sauver. Et c'est la meilleure nouvelle de ta journée.
 
 Je documente ma discipline sur cette chaîne : travail, école, projets, sport.
 
