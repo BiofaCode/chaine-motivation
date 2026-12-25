@@ -268,48 +268,79 @@ def sous_titres(scenes, sortie: Path, credit: str = "") -> None:
                       style("Fond", "&H00000000", "&H00000000", 20), style("Mot", "&H00FFFFFF", "&H00000000", 9), "",
                       "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text", ""])
     ev, g_n = [], 0
+
+    def est_fort(m, forts):  # « l'enlever » compte comme « enlever »
+        return norm(m) in forts or norm(m).split("'")[-1] in forts
+
+    cap = -police.getbbox("H", anchor="ls")[1] * 0.78 / 100  # hauteur d'une majuscule, en px par unité d'échelle/100
+
+    def evt(couche, t0, t1, st, tags, txt):
+        ev.append(f"Dialogue: {couche},{_t(t0)},{_t(t1)},{st},,0,0,0,,{{{tags}}}{txt}")
+
+    def propre(m):
+        return re.sub(r"\s*[.,;:]$", "", m).upper()
+
     for sc in scenes:
         forts = {norm(x) for x in getattr(sc, "fort", "").split(",") if x.strip()}
         groupes, g = [], []
-        for m in sc.mots:
+        mots = []
+        for m in sc.mots:  # « ? » ou « : » séparé par une espace : on le recolle au mot d'avant
+            if mots and not re.search(r"\w", m[0]):
+                mots[-1] = (mots[-1][0] + " " + m[0], mots[-1][1], m[2])
+            else:
+                mots.append(m)
+        for m in mots:
             g.append(m)
-            fort = norm(m[0]) in forts
-            if fort or len(g) >= 4 or len(" ".join(x[0] for x in g)) > 15 or re.search(r"[.,!?;:…]$", m[0]):
+            fort = est_fort(m[0], forts)
+            if fort or len(g) >= 3 or len(" ".join(x[0] for x in g)) > 13 or re.search(r"[.,!?;:…]$", m[0]):
                 groupes.append(g)
                 g = []
         if g:
             groupes.append(g)
+        base = {"haut": 520, "milieu": 960}.get(getattr(sc, "texte_pos", ""), 1375)
         for k, g in enumerate(groupes):
             fin = groupes[k + 1][0][1] if k + 1 < len(groupes) else sc.t1
             fin = min(fin, g[-1][2] + 0.7)
-            normal = echelle(" ".join(x[0] for x in g if norm(x[0]) not in forts) or "x", 142)
+            fort = g[-1] if est_fort(g[-1][0], forts) else None
+            normaux = g[:-1] if fort else g
+            s_n = echelle(" ".join(propre(x[0]) for x in normaux) or "x", 168)
+            s_f = echelle(propre(fort[0]), 235) if fort else 0
             angle = [2.5, -2, 1.5, -3][g_n % 4]
-            y = 1375 + [0, -30, 20][g_n % 3]
+            y = base + [0, -30, 20][g_n % 3]
             g_n += 1
-            for i, (_, t0, _) in enumerate(g):
-                t1 = g[i + 1][1] if i + 1 < len(g) else fin
+            # la ligne normale garde la même place avant et après l'arrivée du mot fort
+            y_n = y - (cap * (s_n + s_f) / 2 + 62 if fort else 0)
+            for i, (_, t0, _) in enumerate(normaux):
+                t1 = normaux[i + 1][1] if i + 1 < len(normaux) else fin
                 if t1 - t0 < 0.02:
                     continue
-                for couche, st in ((0, "Fond"), (1, "Mot")):
+                for couche, st in ((2, "Fond"), (3, "Mot")):
                     txt = ""
-                    for j, (mot, _, _) in enumerate(g):
-                        fort = norm(mot) in forts
-                        s = echelle(mot, 245) if fort else normal
-                        propre = re.sub(r"[.,;:]$", "", mot).upper()
-                        tags = rf"\alpha{'&H00&' if j <= i else '&HFF&'}\fscx{s}\fscy{s}"
-                        if st == "Mot":
-                            tags += r"\c&H2A12E6&\3c&HFFFFFF&" if fort else r"\c&HFFFFFF&\3c&H000000&"
-                        elif fort:
-                            tags += r"\bord26"
+                    for j, (mot, _, _) in enumerate(normaux):
+                        tags = rf"\alpha{'&H00&' if j <= i else '&HFF&'}\fscx{s_n}\fscy{s_n}"
                         if j == i:  # le mot qui arrive : trop grand, puis se pose
-                            g0, g1 = (s * 1.6, s * 0.94) if fort else (s * 1.4, s * 0.96)
-                            tags += (rf"\fscx{g0:.0f}\fscy{g0:.0f}\t(0,90,\fscx{g1:.0f}\fscy{g1:.0f})"
-                                     rf"\t(90,150,\fscx{s}\fscy{s})")
-                        sep = "" if j == 0 else r"\N" if fort else " "
-                        txt += sep + "{" + tags + "}" + propre
-                    ev.append(f"Dialogue: {couche},{_t(t0)},{_t(t1)},{st},,0,0,0,,{{\\pos({W // 2},{y})\\frz{angle}}}{txt}")
+                            tags += (rf"\fscx{s_n * 1.4:.0f}\fscy{s_n * 1.4:.0f}\t(0,80,\fscx{s_n * .95:.0f}\fscy{s_n * .95:.0f})"
+                                     rf"\t(80,140,\fscx{s_n}\fscy{s_n})")
+                        txt += (" " if j else "") + "{" + tags + "}" + propre(mot)
+                    evt(couche, t0, t1, st, rf"\pos({W // 2},{y_n:.0f})\frz{angle}", txt)
+            if not fort:
+                continue
+            t0, mot = fort[1], propre(fort[0])
+            large = police.getlength(mot) * 0.78 * s_f / 100
+            g0 = s_f * max(1.12, min(1.6, 1040 / large))  # arrive énorme, sans sortir de l'écran
+            coup = (rf"\pos({W // 2},{y})\frz{angle}\fscx{g0:.0f}\fscy{g0:.0f}\t(0,80,\fscx{s_f * .93:.0f}\fscy{s_f * .93:.0f})"
+                    rf"\t(80,130,\fscx{s_f}\fscy{s_f})\t(80,120,\frz{angle + 2.5})\t(120,160,\frz{angle - 2})\t(160,210,\frz{angle})")
+            if sc.impact:  # moment fort : blanc sur un pavé rouge penché, cerné de noir
+                l2, h2, p = int(large / 2 + 46), int(cap * s_f / 2 + 34), 22
+                forme = f"m {p} 0 l {2 * l2 + p} 0 {2 * l2 - p} {2 * h2} {-p} {2 * h2}"
+                evt(4, t0, fin, "Fond", rf"\an5\pos({W // 2},{y})\frz{angle}\c&H2A12E6&\bord9\3c&H000000&\fscx20\fscy100"
+                    rf"\t(0,90,\fscx106)\t(90,140,\fscx100)\p1", forme)
+                evt(5, t0, fin, "Mot", coup + r"\bord5", mot)
+            else:
+                evt(4, t0, fin, "Fond", coup + r"\bord26", mot)
+                evt(5, t0, fin, "Mot", coup + r"\c&H2A12E6&\3c&HFFFFFF&", mot)
     if credit:  # mention obligatoire des planches, pendant toute la dernière phrase
-        for couche, st, bord in ((2, "Fond", 14), (3, "Mot", 0)):
+        for couche, st, bord in ((6, "Fond", 14), (7, "Mot", 0)):
             ev.append(f"Dialogue: {couche},{_t(scenes[-1].t0)},{_t(scenes[-1].t1)},{st},,0,0,0,,"
                       f"{{\\pos({W // 2},270)\\fnMontserrat\\b1\\fs40\\bord{bord}}}Planches :\\N{credit}")
     sortie.write_text(tete + "\n".join(ev) + "\n", encoding="utf-8")

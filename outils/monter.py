@@ -123,6 +123,7 @@ class Scene:
     cadrage: float = 0.5  # image large dans un Short : point gardé au centre (0 = gauche, 1 = droite)
     cadrage_y: float = 0.42  # Shorts manga : hauteur gardée au centre quand on resserre
     fort: str = ""       # Shorts manga : mots à mettre en gros (« envie, avances »)
+    texte_pos: str = ""  # Shorts manga : place des sous-titres (haut, milieu, bas)
     compteur: str = ""   # ex. « JOUR 3/30 », badge incrusté en haut à gauche
     t0: float = 0.0
     t1: float = 0.0
@@ -171,6 +172,8 @@ def lire_script(dossier: Path) -> tuple[str, list[Scene], list[Short]]:
                 sc.cadrage, sc.cadrage_y = v[0], v[1] if len(v) > 1 else sc.cadrage_y
             elif cle == "fort":
                 sc.fort = val
+            elif cle == "texte":
+                sc.texte_pos = val.lower()
             elif cle == "compteur":
                 sc.compteur = val
             elif cle == "impact":
@@ -656,7 +659,7 @@ def musique_de_fond(dossier: Path) -> Path | None:
 def assembler(muette: Path, voix: Path, scenes: list[Scene], ass: Path, sortie: Path,
               musique: Path | None, debut_audio: float = 0.0, duree: float | None = None,
               badges: list[tuple[Path, float, float]] | None = None, fmt: str = "long",
-              bruits: list[tuple[float, str, float]] | None = None) -> None:
+              bruits: list[tuple[float, str, float]] | None = None, brouillon: bool = False) -> None:
     sfx = sfx_par_defaut()
     entrees = ["-i", str(muette), "-ss", f"{debut_audio:.3f}"]
     if duree:
@@ -693,9 +696,10 @@ def assembler(muette: Path, voix: Path, scenes: list[Scene], ass: Path, sortie: 
         graphe.append(f"{flux}[{idx}:v]overlay={bx}:{by}:enable='between(t,{a:.3f},{b:.3f})'[vb{j}]")
         flux = f"[vb{j}]"
         idx += 1
-    graphe.append(f"{flux}ass='{ass.as_posix()}':fontsdir='{POLICES.as_posix()}'[v]")
+    graphe.append(f"{flux}ass='{ass.as_posix()}':fontsdir='{POLICES.as_posix()}'{',scale=720:-2' if brouillon else ''}[v]")
     run(["ffmpeg", "-y", *entrees, "-filter_complex", ";".join(graphe), "-map", "[v]", "-map", "[a]",
-         "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-maxrate", "10M", "-bufsize", "20M", "-pix_fmt", "yuv420p",
+         "-c:v", "libx264", "-preset", "veryfast" if brouillon else "medium", "-crf", "23" if brouillon else "19",
+         "-maxrate", "3M" if brouillon else "10M", "-bufsize", "6M" if brouillon else "20M", "-pix_fmt", "yuv420p",
          "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(sortie)])
 
 
@@ -758,6 +762,52 @@ def preparer(dossier: Path):
     return titre, scenes, shorts, voix
 
 
+def preparer_brouillon(dossier: Path):
+    """Sans enregistrement : durée des mots estimée et voix muette, pour juger images et rythme avant d'enregistrer."""
+    titre, scenes, shorts = lire_script(dossier)
+    t = 0.15
+    for sc in scenes:
+        sc.t0, sc.mots = max(t - 0.08, 0.0), []
+        for m in sc.texte.split():
+            d = 0.13 + 0.042 * len(normaliser(m))
+            sc.mots.append((m, t, t + d))
+            t += d + (0.42 if m[-1] in ".!?…" else 0.22 if m[-1] in ",;:" else 0.03)
+    for a, b in zip(scenes, scenes[1:]):
+        a.t1 = b.t0
+    scenes[-1].t1 = t
+    voix = dossier / "rendu" / "voix_muette.wav"
+    voix.parent.mkdir(exist_ok=True)
+    ecrire_wav(voix, np.zeros(int(t * 48000), dtype=np.float32), 48000)
+    return titre, scenes, shorts, voix
+
+
+def cmd_etat() -> None:
+    """Où en est chaque vidéo, et la prochaine chose à faire."""
+    import manga
+    for d in sorted((RACINE / "videos").iterdir()):
+        if not (d / "script.md").exists():
+            continue
+        titre, scenes, _ = lire_script(d)
+        court = d.name.startswith("s")
+        voix = [p for p in (d / "audio").glob("voix.*") if "propre" not in p.name]
+        manque = [sc.n for sc in scenes if not (manga.images_de(d, sc.n) if court else trouver_media(d, sc))]
+        rendu = d / "rendu" / ("short_01.mp4" if court else f"{d.name}.mp4")
+        publie = (d / "publication.md").exists()
+        if manque:
+            suite = f"visuels à trouver pour {len(manque)} phrases"
+        elif not voix:
+            suite = "TOI : enregistrer la voix"
+        elif not rendu.exists() or rendu.stat().st_mtime < voix[0].stat().st_mtime:
+            suite = f"lancer le montage (monter.py {'shorts' if court else 'tout'} videos/{d.name})"
+        elif not publie:
+            suite = "écrire publication.md"
+        else:
+            suite = "TOI : regarder, valider, publier"
+        ok = lambda x: "✅" if x else "⬜"
+        print(f"\n{titre}  [{d.name}]\n  script ✅  visuels {len(scenes) - len(manque)}/{len(scenes)}  voix {ok(voix)}  "
+              f"montage {ok(rendu.exists())}  textes {ok(publie)}\n  → {suite}")
+
+
 def cmd_video(dossier: Path, prep=None) -> None:
     titre, scenes, _, voix = prep or preparer(dossier)
     rendu = dossier / "rendu"
@@ -773,7 +823,7 @@ def cmd_video(dossier: Path, prep=None) -> None:
     print(f"✅ Vidéo : {sortie}  ({duree_media(sortie) / 60:.1f} min)")
 
 
-def cmd_shorts(dossier: Path, prep=None) -> None:
+def cmd_shorts(dossier: Path, prep=None, nom: str = "short") -> None:
     titre, scenes, shorts, voix = prep or preparer(dossier)
     if not shorts:
         print("Aucun short défini : ajoute 'short: 3-12 | Titre' en tête du script.")
@@ -801,19 +851,24 @@ def cmd_shorts(dossier: Path, prep=None) -> None:
         else:
             muette = rendre_plans(dossier, decal, "short", travail)
             ecrire_sous_titres(decal, "short", ass)
-        sortie = rendu / f"short_{k:02d}.mp4"
+        sortie = rendu / f"{nom}_{k:02d}.mp4"
         assembler(muette, voix, decal, ass, sortie, musique_de_fond(dossier), debut, fin - debut,
-                  badges=badges_pour(decal, "short", rendu / f"_travail_short{k}"), fmt="short", bruits=bruits)
-        planche_controle(sortie, decal, rendu / f"controle_short{k}.jpg")
+                  badges=badges_pour(decal, "short", rendu / f"_travail_short{k}"), fmt="short", bruits=bruits,
+                  brouillon=nom == "brouillon")
+        planche_controle(sortie, decal, rendu / f"controle_{nom}{k}.jpg")
         shutil.rmtree(rendu / f"_travail_short{k}", ignore_errors=True)
         print(f"✅ Short {k} « {sh.titre} » : {sortie}  ({duree_media(sortie):.0f}s)")
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Montage automatique de la chaîne")
-    ap.add_argument("commande", choices=["nouvelle", "lecture", "video", "shorts", "tout"])
-    ap.add_argument("cible", help="nom de la nouvelle vidéo, ou dossier videos/NNN-...")
+    ap.add_argument("commande", choices=["etat", "nouvelle", "lecture", "brouillon", "video", "shorts", "tout"])
+    ap.add_argument("cible", nargs="?", default="", help="nom de la nouvelle vidéo, ou dossier videos/NNN-...")
     a = ap.parse_args()
+    if a.commande == "etat":
+        return cmd_etat()
+    if not a.cible:
+        ap.error("indique le dossier de la vidéo")
     if a.commande == "nouvelle":
         return cmd_nouvelle(a.cible)
     dossier = Path(a.cible).resolve()
@@ -821,6 +876,8 @@ def main() -> None:
         raise SystemExit(f"Pas de script.md dans {dossier}")
     if a.commande == "lecture":
         return cmd_lecture(dossier)
+    if a.commande == "brouillon":
+        return cmd_shorts(dossier, preparer_brouillon(dossier), nom="brouillon")
     prep = preparer(dossier)
     if a.commande in ("video", "tout"):
         cmd_video(dossier, prep)

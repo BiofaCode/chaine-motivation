@@ -28,6 +28,7 @@ short: 33-45 | Titre du Short 2
 | `cadrage` | Image large dans un Short : point gardé au centre | de `0` (gauche) à `1` (droite), `0.5` par défaut |
 | `impact` | Moment fort | `oui` |
 | `fort` | Shorts manga : mots en gros et en rouge | `envie, avances` |
+| `texte` | Shorts manga : place des sous-titres, si un visage est caché | `haut`, `milieu`, `bas` |
 | `effet: case` | Shorts manga : la 2e image arrive en case par-dessus la 1re | `case` |
 | `image` | Nom de fichier précis (sinon `images/NN.jpg`) | ex. `bambou.png`, `combat.mp4` |
 | `debut` | Pour un extrait vidéo : seconde de départ | ex. `12.5` |

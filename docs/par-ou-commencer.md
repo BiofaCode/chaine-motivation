@@ -6,32 +6,15 @@ Version légère du plan. Elle remplace le début du `calendrier.md`, qui demand
 
 | Quand | Toi | Durée | Ce que ça donne |
 |---|---|---|---|
-| Avant le 30 décembre | Filmer les plans du premier Short et enregistrer la voix (liste plus bas) | 25 min | **1er Short** en ligne avant le Nouvel An |
+| Avant le 30 décembre | Valider le Short 1 et enregistrer la voix des Shorts 2, 3 et 4 | 30 min | **1er Short** en ligne avant le Nouvel An, trois autres prêts |
 | Avant le 31 décembre | Filmer les 12 plans, 2 par jour | 2 min par jour | La matière de la première vidéo |
 | 1er janvier | Commencer le défi du matin, filmer la page « JOUR 1/30 » | 5 min | Le fil rouge du mois |
 | Semaine du 4 janvier | Raconter ta semaine en vocal, puis lire le script | 30 min | **1re vidéo** (3-4 min), samedi 9 janvier |
 | Samedi 30 janvier | Refaire les photos « avant » au même endroit | 10 min | **Bilan du défi**, jour 30 |
 
-## Le premier Short, filmé par toi
+## Les premiers Shorts
 
-Téléphone **à la verticale** pour celui-ci (c'est un Short). 5 à 8 secondes par plan, sans bouger ou en marchant doucement. Pas besoin de les faire dans l'ordre. S'il en manque deux ou trois, on réutilise les autres.
-
-| | Tu filmes | Pendant que ta voix dit |
-|---|---|---|
-| 1 | Toi de dos ou en silhouette, assis au bord du lit, sans bouger | Tu attends d'avoir envie. C'est exactement pour ça que tu n'avances pas. |
-| 2 | Le ciel par la fenêtre ou dehors | La motivation, c'est la météo. |
-| 3 | Ta lumière de chambre qui s'éteint | Un jour elle est là. Le lendemain, elle a disparu. |
-| 4 | Un immeuble, un arbre ou une rue, téléphone posé, rien ne bouge | La discipline, c'est le climat. |
-| 5 | Tes pieds qui marchent dehors, filmés d'en haut | Elle ne dépend pas de ton humeur. |
-| 6 | La ville qui bouge : passants de loin, voitures, gare | Les jours où tu as envie, tout le monde avance. |
-| 7 | Ton bureau la nuit, tes mains au clavier | Les jours où tu n'as pas envie, c'est là que tu fais la différence. |
-| 8 | Ton réveil ou l'heure sur ton téléphone | Alors fixe une heure. Pas une humeur. |
-| 9 | Ta porte d'entrée que tu ouvres pour sortir | Même heure, même endroit, chaque jour. |
-| 10 | Tes lacets que tu serres | Et quand l'envie ne vient pas, tu y vas quand même. |
-| 11 | Tu marches, téléphone à la main, le chemin devant toi | La motivation te fait commencer. La discipline te fait arriver. |
-| 12 | Ton ombre au sol pendant que tu marches | Je documente ma discipline sur cette chaîne. Abonne-toi. |
-
-Pour la voix : lis la colonne de droite calmement, avec une petite pause entre chaque phrase. Si tu te trompes, répète la phrase et continue.
+Plus rien à filmer : les images sont de vraies planches de manga. Il te reste ta voix pour les Shorts 2, 3 et 4 (le 1 est monté). Le fonctionnement complet est dans [comment-ca-marche.md](comment-ca-marche.md).
 
 ## Les 12 plans de la première vidéo longue
 

@@ -4,41 +4,43 @@ short: 1-12 | Personne ne viendra te sauver
 
 - Personne ne viendra te sauver.
 > visuel: personnage seul sur un quai de gare vide la nuit
-> effet: zoom_in
+> fort: personne, sauver
 > impact: oui
 - Pas tes parents. Pas tes amis. Pas un message parfait au bon moment.
 > visuel: téléphone posé, écran éteint, chambre sombre
-> effet: fixe
+> fort: parents, amis, moment
 - Et honnêtement ? C'est une bonne nouvelle.
 > visuel: lumière qui perce les nuages
-> effet: monte
+> fort: bonne
 - Parce que ça veut dire que tout dépend de toi.
 > visuel: mains ouvertes vers le ciel
-> effet: zoom_in
+> fort: toi
 > impact: oui
 - Ta vie ne changera pas parce que tu l'attends.
 > visuel: personnage qui attend sur un banc pendant que les saisons passent
-> effet: pan_droite
+> fort: attends
 - Elle changera le jour où tu te lèves.
 > visuel: personnage qui se lève brusquement du banc
-> effet: zoom_in
+> fort: lèves
 > impact: oui
 - Commence par une chose. Ce soir.
 > visuel: bureau éclairé par une petite lampe
-> effet: zoom_in
+> fort: chose, soir
 - Une page. Une séance. Un appel que tu repousses.
 > visuel: personnage qui écrit dans un carnet
-> effet: fixe
+> cadrage: 0.6 0.85
+> fort: page, séance, appel
 - Personne ne le fera à ta place.
 > visuel: silhouette face à une immense porte fermée
-> effet: monte
+> fort: personne
 - Mais personne ne pourra te l'enlever non plus.
 > visuel: la porte s'ouvre sur une lumière dorée
-> effet: zoom_in
+> fort: enlever
 > impact: oui
 - Sois la personne que tu attendais.
 > visuel: personnage de face, regard fort, lumière dorée
-> effet: zoom_in
+> fort: attendais
 - Je documente ma discipline sur cette chaîne. Abonne-toi.
 > visuel: personnage qui marche en ville au lever du jour
-> effet: pan_droite
+> cadrage: 0.5 0.8
+> fort: abonne-toi
