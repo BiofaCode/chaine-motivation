@@ -38,7 +38,7 @@ Demain : réveil à **six** heures. Sport. Révisions. **Nouvelle** vie.
 
 Lundi, six heures. Ça **sonne**.
 
-« **Encore** cinq minutes. »
+**Encore** cinq minutes…
 
 Sept heures dix. Tu **cours**, t'as rien mangé, et t'as deux chaussettes **différentes**.
 

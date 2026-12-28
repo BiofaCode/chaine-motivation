@@ -3,6 +3,7 @@
 short: 1-10 | Dimanche, 23 h : ta nouvelle vie
 
 - Dimanche, vingt-trois heures. T'es dans ton lit, et t'as un plan.
+> cadrage: 0.3 0.85
 > visuel: personnage allongé dans le noir, les yeux ouverts, déterminé
 > fort: plan
 > impact: oui
@@ -13,7 +14,7 @@ short: 1-10 | Dimanche, 23 h : ta nouvelle vie
 > visuel: réveil qui sonne, onomatopée
 > fort: sonne
 > impact: oui
-- « Encore cinq minutes. »
+- Encore cinq minutes…
 > visuel: visage écrasé dans l'oreiller
 > fort: encore
 - Sept heures dix. Tu cours, t'as rien mangé, et t'as deux chaussettes différentes.
@@ -27,6 +28,7 @@ short: 1-10 | Dimanche, 23 h : ta nouvelle vie
 > visuel: gros plan, regard fatigué
 > fort: nul, gros
 - Alors demain, garde une seule chose : ça sonne, tu poses les pieds par terre.
+> cadrage: 0.55 0.95
 > visuel: pieds au sol, personnage qui se lève
 > fort: pieds, terre
 > impact: oui

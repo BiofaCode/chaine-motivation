@@ -25,9 +25,11 @@ short: 1-10 | 60 % de boulot + 40 % d'école
 > fort: choisis, saute
 > impact: oui
 - Chaque semaine, une chose passe en premier. Une seule.
+> cadrage: 0.6 0.1
 > visuel: personnage seul, de dos
 > fort: premier, seule
 - C'est pas équilibré. C'est pas joli. Mais ça avance.
+> cadrage: 0.75 0.3
 > visuel: personnage qui marche
 > fort: avance
 > impact: oui

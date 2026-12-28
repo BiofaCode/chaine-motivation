@@ -3,6 +3,7 @@
 short: 1-11 | Minuit, et tu perds contre tout le monde
 
 - Minuit. Tu scrolles. Un gars de ton âge montre sa nouvelle voiture.
+> cadrage: 0.35 0.2
 > visuel: visage éclairé par un écran
 > fort: minuit, voiture
 > impact: oui
@@ -10,6 +11,7 @@ short: 1-11 | Minuit, et tu perds contre tout le monde
 > visuel: silhouettes qui réussissent, foule
 > fort: boîte, marathon
 - Toi, t'es en jogging, avec un paquet de chips sur le ventre.
+> cadrage: 0.7 0.45
 > visuel: personnage affalé
 > fort: jogging, chips
 - En trois minutes, t'as perdu contre douze personnes.
@@ -30,6 +32,7 @@ short: 1-11 | Minuit, et tu perds contre tout le monde
 > visuel: regard en arrière, souvenir
 > fort: an
 - En dessous, écris où t'en es ce soir.
+> cadrage: 0.25 0.35
 > visuel: personnage qui écrit
 > fort: soir
 - C'est lui, ton adversaire.
