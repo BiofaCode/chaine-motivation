@@ -1,0 +1,547 @@
+1
+00:00:00,150 --> 00:00:01,868
+Tu veux monter ta boîte.
+
+2
+00:00:02,137 --> 00:00:02,711
+D'accord.
+
+3
+00:00:02,982 --> 00:00:04,860
+Tu veux aussi son mardi ?
+
+4
+00:00:05,130 --> 00:00:07,008
+Pas le jour où ça marche.
+
+5
+00:00:07,278 --> 00:00:08,298
+Pas la photo.
+
+6
+00:00:08,567 --> 00:00:09,301
+Le mardi.
+
+7
+00:00:09,571 --> 00:00:12,505
+Onze heures du matin, un truc qui marche
+
+8
+00:00:12,385 --> 00:00:15,076
+plus, et un message auquel personne a
+
+9
+00:00:14,956 --> 00:00:15,530
+répondu.
+
+10
+00:00:15,800 --> 00:00:18,802
+Si tu dis oui à ça, t'as un vrai rêve.
+
+11
+00:00:19,072 --> 00:00:22,166
+Si tu dis non, cette vidéo va peut-être te
+
+12
+00:00:22,046 --> 00:00:23,856
+faire gagner quelques années.
+
+13
+00:00:24,126 --> 00:00:26,606
+Quand on rêve, on rêve en photos.
+
+14
+00:00:26,876 --> 00:00:29,768
+La boîte, c'est un bureau avec une belle
+
+15
+00:00:29,648 --> 00:00:30,054
+vue.
+
+16
+00:00:30,324 --> 00:00:33,257
+Le sport, c'est un corps devant un miroir.
+
+17
+00:00:33,527 --> 00:00:35,520
+La musique, c'est une scène.
+
+18
+00:00:35,789 --> 00:00:37,835
+Jamais la cave où tu répètes.
+
+19
+00:00:38,106 --> 00:00:40,384
+Une photo, ça dure une seconde.
+
+20
+00:00:40,654 --> 00:00:43,824
+Toi, tu vas vivre dans ce qu'il y a entre
+
+21
+00:00:43,704 --> 00:00:44,522
+les photos.
+
+22
+00:00:44,792 --> 00:00:47,482
+Et entre les photos, c'est surtout des
+
+23
+00:00:47,362 --> 00:00:47,894
+mardis.
+
+24
+00:00:48,164 --> 00:00:50,496
+Je dis pas ça pour te décourager.
+
+25
+00:00:50,766 --> 00:00:53,342
+Je dis ça pour que tu choisisses en
+
+26
+00:00:53,222 --> 00:00:54,738
+regardant le bon truc.
+
+27
+00:00:55,008 --> 00:00:56,978
+Je te raconte trois personnes.
+
+28
+00:00:57,248 --> 00:01:00,182
+Je les ai inventées, mais tu les connais.
+
+29
+00:01:00,452 --> 00:01:02,158
+La première, c'est Lina.
+
+30
+00:01:02,428 --> 00:01:04,188
+Elle veut ouvrir un café.
+
+31
+00:01:04,458 --> 00:01:07,140
+Elle a déjà les tasses en tête, la
+
+32
+00:01:07,020 --> 00:01:09,096
+musique, la couleur des murs.
+
+33
+00:01:09,366 --> 00:01:12,216
+Un été, elle bosse une semaine dans un
+
+34
+00:01:12,096 --> 00:01:12,872
+vrai café.
+
+35
+00:01:13,142 --> 00:01:16,278
+Elle se lève à cinq heures, elle porte des
+
+36
+00:01:16,158 --> 00:01:18,402
+caisses, elle récure une machine.
+
+37
+00:01:18,672 --> 00:01:21,606
+Et le dernier jour, elle demande si elle
+
+38
+00:01:21,486 --> 00:01:22,758
+peut revenir lundi.
+
+39
+00:01:23,028 --> 00:01:24,936
+Elle, elle veut le mardi.
+
+40
+00:01:25,206 --> 00:01:26,108
+Qu'elle fonce.
+
+41
+00:01:26,378 --> 00:01:28,084
+Le deuxième, c'est Théo.
+
+42
+00:01:28,354 --> 00:01:30,400
+Il veut créer des jeux vidéo.
+
+43
+00:01:30,670 --> 00:01:33,542
+En vrai, ce qu'il aime, c'est y jouer.
+
+44
+00:01:33,812 --> 00:01:36,674
+Au bout de deux jours à chercher un bug,
+
+45
+00:01:36,744 --> 00:01:38,092
+il déteste sa vie.
+
+46
+00:01:38,362 --> 00:01:39,626
+Il a pas échoué.
+
+47
+00:01:39,896 --> 00:01:42,674
+Il a appris en deux jours un truc qui
+
+48
+00:01:42,554 --> 00:01:44,684
+aurait pu lui prendre cinq ans.
+
+49
+00:01:44,954 --> 00:01:46,702
+La troisième, c'est Inès.
+
+50
+00:01:46,972 --> 00:01:48,732
+Elle veut faire du droit.
+
+51
+00:01:49,002 --> 00:01:51,532
+Quand tu lui demandes pourquoi, elle
+
+52
+00:01:51,412 --> 00:01:52,600
+regarde son père.
+
+53
+00:01:52,870 --> 00:01:54,260
+Son rêve est super.
+
+54
+00:01:54,530 --> 00:01:56,206
+C'est juste pas le sien.
+
+55
+00:01:56,476 --> 00:01:59,186
+Demande-toi juste lequel des trois te gêne
+
+56
+00:01:59,066 --> 00:01:59,716
+un peu.
+
+57
+00:01:59,986 --> 00:02:01,342
+C'est souvent celui-là.
+
+58
+00:02:01,612 --> 00:02:04,836
+Je vais pas te faire le coup du gars qui a
+
+59
+00:02:04,716 --> 00:02:05,618
+tout compris.
+
+60
+00:02:05,888 --> 00:02:08,856
+Moi aussi, j'ai une photo dans la tête :
+
+61
+00:02:08,926 --> 00:02:10,972
+vivre un jour de mes projets.
+
+62
+00:02:11,242 --> 00:02:12,220
+J'y suis pas.
+
+63
+00:02:12,490 --> 00:02:15,404
+Par contre, son mardi, je peux te le
+
+64
+00:02:15,284 --> 00:02:15,858
+décrire.
+
+65
+00:02:16,128 --> 00:02:17,148
+Je l'ai filmé.
+
+66
+00:02:17,418 --> 00:02:20,382
+C'est un bureau, une lumière violette, et
+
+67
+00:02:20,262 --> 00:02:21,198
+moi de dos.
+
+68
+00:02:21,468 --> 00:02:22,992
+Pendant vingt-six minutes.
+
+69
+00:02:23,262 --> 00:02:25,952
+En accéléré, ça dure cinq secondes et
+
+70
+00:02:25,832 --> 00:02:26,650
+c'est stylé.
+
+71
+00:02:26,920 --> 00:02:28,458
+En vrai, c'est long.
+
+72
+00:02:28,728 --> 00:02:30,034
+Il se passe rien.
+
+73
+00:02:30,304 --> 00:02:32,986
+Et le truc bizarre, c'est que ça me
+
+74
+00:02:32,866 --> 00:02:34,508
+dérange pas d'y retourner.
+
+75
+00:02:34,778 --> 00:02:37,480
+C'est le seul signe que j'ai trouvé pour
+
+76
+00:02:37,360 --> 00:02:37,976
+l'instant.
+
+77
+00:02:38,246 --> 00:02:39,182
+Pas le feu.
+
+78
+00:02:39,452 --> 00:02:42,154
+Pas la passion à trois heures du matin.
+
+79
+00:02:42,424 --> 00:02:45,274
+Juste : ça me dérange pas d'y retourner.
+
+80
+00:02:45,544 --> 00:02:47,548
+Alors je te propose un test.
+
+81
+00:02:47,818 --> 00:02:49,250
+Il dure une semaine.
+
+82
+00:02:49,520 --> 00:02:50,666
+Prends ton rêve.
+
+83
+00:02:50,936 --> 00:02:52,082
+Enlève la photo.
+
+84
+00:02:52,352 --> 00:02:55,172
+Garde la tâche la plus banale qu'il y a
+
+85
+00:02:55,052 --> 00:02:55,584
+dedans.
+
+86
+00:02:55,854 --> 00:02:57,732
+Tu veux écrire un livre ?
+
+87
+00:02:58,002 --> 00:02:59,518
+C'est pas la signature.
+
+88
+00:02:59,788 --> 00:03:02,310
+C'est une page moyenne, un soir de
+
+89
+00:03:02,190 --> 00:03:02,764
+semaine.
+
+90
+00:03:03,034 --> 00:03:05,366
+Tu veux une marque de vêtements ?
+
+91
+00:03:05,636 --> 00:03:07,026
+C'est pas le défilé.
+
+92
+00:03:07,296 --> 00:03:09,922
+C'est comparer des tissus et envoyer des
+
+93
+00:03:09,802 --> 00:03:10,292
+mails.
+
+94
+00:03:10,562 --> 00:03:13,698
+Cette tâche, tu la fais trois fois dans la
+
+95
+00:03:13,578 --> 00:03:14,152
+semaine.
+
+96
+00:03:14,422 --> 00:03:16,140
+Une heure à chaque fois.
+
+97
+00:03:16,410 --> 00:03:19,302
+Et après chaque heure, tu notes un seul
+
+98
+00:03:19,182 --> 00:03:19,588
+mot.
+
+99
+00:03:19,858 --> 00:03:20,550
+Un vrai.
+
+100
+00:03:20,820 --> 00:03:21,958
+Pas « motivé ».
+
+101
+00:03:22,228 --> 00:03:22,996
+« Long ».
+
+102
+00:03:23,266 --> 00:03:24,286
+« Tranquille ».
+
+103
+00:03:24,556 --> 00:03:25,408
+« Énervé ».
+
+104
+00:03:25,678 --> 00:03:27,324
+« Déjà fini ? »
+
+105
+00:03:27,204 --> 00:03:29,844
+À la fin, tu relis tes trois mots.
+
+106
+00:03:30,114 --> 00:03:32,914
+Si t'as écrit « déjà fini », même une
+
+107
+00:03:32,794 --> 00:03:34,458
+seule fois, écoute ça.
+
+108
+00:03:34,728 --> 00:03:37,612
+Si t'as écrit « long » trois fois, c'est
+
+109
+00:03:37,492 --> 00:03:38,764
+pas forcément mort.
+
+110
+00:03:39,034 --> 00:03:41,492
+Mais demande-toi pour qui tu le fais.
+
+111
+00:03:41,762 --> 00:03:44,654
+Attention, je te dis pas de rêver petit.
+
+112
+00:03:44,924 --> 00:03:46,970
+Tu peux viser un truc énorme.
+
+113
+00:03:47,240 --> 00:03:50,056
+Mais un truc énorme, c'est juste beaucoup
+
+114
+00:03:49,936 --> 00:03:50,712
+de mardis.
+
+115
+00:03:50,982 --> 00:03:53,790
+Donc la question, c'est pas « est-ce que
+
+116
+00:03:53,670 --> 00:03:55,018
+j'en suis capable ?
+
+117
+00:03:55,288 --> 00:03:55,568
+».
+
+118
+00:03:55,838 --> 00:03:58,486
+Tu peux pas savoir, t'as pas commencé.
+
+119
+00:03:58,756 --> 00:04:01,408
+C'est « est-ce que cet ennui-là me va ?
+
+120
+00:04:01,678 --> 00:04:01,958
+».
+
+121
+00:04:02,228 --> 00:04:04,952
+Parce que de l'ennui, y en a partout.
+
+122
+00:04:05,222 --> 00:04:06,780
+Autant prendre le tien.
+
+123
+00:04:07,050 --> 00:04:09,816
+Et si tu changes d'avis, c'est pas une
+
+124
+00:04:09,696 --> 00:04:10,312
+trahison.
+
+125
+00:04:10,582 --> 00:04:13,486
+T'as le droit de plus vouloir un truc que
+
+126
+00:04:13,366 --> 00:04:15,042
+tu voulais à seize ans.
+
+127
+00:04:15,312 --> 00:04:18,288
+À seize ans, tu te connaissais pas encore.
+
+128
+00:04:18,558 --> 00:04:21,046
+Donc cette semaine, oublie la photo.
+
+129
+00:04:21,316 --> 00:04:23,690
+Va passer une heure dans le mardi.
+
+130
+00:04:23,960 --> 00:04:26,822
+Et reviens me dire le mot que t'as écrit.
+
+131
+00:04:27,092 --> 00:04:28,112
+Juste le mot.
+
+132
+00:04:28,382 --> 00:04:31,316
+Je fais le test aussi, avec cette chaîne.
+
+133
+00:04:31,586 --> 00:04:34,394
+Mon mot, je te le mets en commentaire
+
+134
+00:04:34,274 --> 00:04:34,848
+épinglé.
+
+135
+00:04:35,118 --> 00:04:36,412
+Ici, c'est Biofa.
+
+136
+00:04:36,682 --> 00:04:38,484
+On est sûrement pas mardi.
+
+137
+00:04:38,754 --> 00:04:40,060
+Mais ça va venir.

@@ -33,3 +33,11 @@
 - Le tailleur de pierre (le 101e coup)
 - Les deux loups (quel loup tu nourris)
 - Le kintsugi (réparer ce qui est cassé avec de l'or)
+
+## Série 2 (prête, en attente de la voix)
+- Discipline : 🎬 (s08) Tu te poses des lapins · 🎬 (s09) Le jour le plus nul, c'est le douze
+- Ambition : 🎬 (s10) « Tu veux faire quoi plus tard ? » · 🎬 (s11) Change de terrain · 🎬 (005, longue) Tu veux aussi son mardi ?
+- Entrepreneuriat : 🎬 (s12) Troisième version du logo · 🎬 (s13) Deux likes, dont ta mère · 🎬 (004, longue) Une personne, jusqu'au bout
+- Sacrifices : 🎬 (s14) Samedi soir, t'as dit non · 🎬 (s15) Ton assiette a refroidi · 🎬 (003, longue) Le prix de tout faire à 22 ans
+- Jeunesse : 🎬 (s16) Vingt-deux bougies · 🎬 (s17) Premier jour à la salle
+- Construction de soi : 🎬 (s18) Celui qui lâche · 🎬 (s19) Ta vieille vidéo · 🎬 (006, longue) La confiance, c'est un historique

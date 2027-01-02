@@ -85,3 +85,17 @@ Pourquoi le bilan arrive en semaine 5 : le défi commence le jour de la sortie d
 
 ## Après le défi
 On regarde les statistiques (rétention, abonnés gagnés par vidéo, Shorts qui ont le mieux marché) et on ajuste : plus de vidéos sur le pilier qui accroche le plus, et un nouveau défi de 30 jours (révisions, sport, ou projet).
+
+## Série 2 : ordre conseillé (12 Shorts + 4 vidéos longues)
+
+Sans date : on commence quand les voix sont enregistrées. Un Short et une vidéo longue sur le même thème ne sortent jamais la même semaine.
+
+| Semaine | Short 1 | Short 2 | Short 3 | Vidéo longue |
+|---|---|---|---|---|
+| A | s08 Tu te poses des lapins | s13 Deux likes, dont ta mère | s16 Vingt-deux bougies | 003 Le prix de tout faire |
+| B | s14 Samedi soir, t'as dit non | s09 Le jour douze | s18 Celui qui lâche | 004 Une personne, jusqu'au bout |
+| C | s12 Troisième version du logo | s17 Premier jour à la salle | s15 Ton assiette a refroidi | 005 Tu veux aussi son mardi ? |
+| D | s10 Tu veux faire quoi plus tard | s11 Change de terrain | s19 Ta vieille vidéo | 006 La confiance, c'est un historique |
+
+Les Shorts extraits des vidéos longues sortent la semaine suivante, à la place d'un Short si le rythme est trop serré.
+Textes à lire : [voix-a-enregistrer.md](voix-a-enregistrer.md) (Shorts) et [voix-videos-longues.md](voix-videos-longues.md). Plans à filmer : [plans-serie-2.md](plans-serie-2.md).
