@@ -24,6 +24,7 @@ short: 1-11 | 22 bougies, et déjà en retard
 > fort: gâteau, tête
 > cadrage: 0.5 0.75
 - À côté de toi, y a ta tante. Elle reprend une part.
+> cadrage: 0.4 0.3
 > visuel: tasse sur une table
 > fort: tante
 - Demande-lui ce qu'elle faisait, à vingt-deux ans.

@@ -105,7 +105,7 @@ def main() -> None:
     for k, sc in enumerate(a_faire):
         debut = time.time()
         visuel = re.sub(r"^\s*GEN\s*:\s*", "", sc.visuel, flags=re.I)
-        prompt = f"{STYLE}. Scene: {prompts.get(str(sc.n)) or visuel or sc.texte}"
+        prompt = f"{prompts.get(str(sc.n)) or visuel or sc.texte}. {STYLE}"  # le sujet d'abord : mieux respecté
         try:
             img = generer(prompt, a.graine + sc.n, cle)
         except RuntimeError:

@@ -37,6 +37,7 @@ short: 1-11 | Dans ton groupe, t'es « celui qui lâche »
 > visuel: personnage concentré
 > fort: seul
 - Et un soir, chez un pote, tu prends la guitare qui traîne.
+> cadrage: 0.75 0.6
 > visuel: maison éclairée, la nuit
 > fort: soir, guitare
 - Tu joues. Tu la reposes. Tu dis rien.

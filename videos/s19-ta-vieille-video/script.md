@@ -19,6 +19,7 @@ short: 1-11 | Ta vieille vidéo te fait honte ? Tant mieux.
 > visuel: horloge
 > fort: pause
 - Ton doigt est déjà sur « supprimer ».
+> cadrage: 0.7 0.3
 > visuel: main, téléphone
 > fort: supprimer
 > impact: oui
@@ -35,13 +36,13 @@ short: 1-11 | Ta vieille vidéo te fait honte ? Tant mieux.
 > impact: oui
 > cadrage: 0.5 0.25
 - Alors la supprime pas. Renomme-la : « départ ».
+> cadrage: 0.33 0.95
 > visuel: main qui écrit
 > fort: départ
-> cadrage: 0.8 0.7
 - Et ce soir, filme-toi trente secondes. Dis ce que t'es en train de construire.
+> cadrage: 0.3 0.1
 > visuel: personnage seul au bureau, la nuit
 > fort: trente, construire
-> cadrage: 0.5 0.8
 - Tu la regarderas dans un an.
 > visuel: ville, nuages qui passent
 > fort: an
